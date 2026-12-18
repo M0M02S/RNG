@@ -7,35 +7,44 @@
 <title>ROCHE SKIMMER</title>
 <style>
   /* ============================================================
-     BASIS
+     BASIS-STYLES
      ============================================================ */
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
     --bg: #04050b;
-    --panel: rgba(10,18,30,0.86);
-    --border: rgba(90,150,210,0.35);
+    --panel: rgba(10, 18, 30, 0.88);
+    --panel-light: rgba(18, 30, 48, 0.85);
+    --border: rgba(90, 150, 210, 0.35);
+    --border-strong: rgba(120, 190, 255, 0.65);
     --accent: #7fe3ff;
+    --accent2: #4fb8e8;
     --warn: #ff5a3c;
     --gold: #ffd166;
+    --green: #7fd6a0;
     --dim: #5f7f9e;
+    --text: #cfe9ff;
+    --text-bright: #eaf6ff;
   }
 
   html, body {
-    width: 100%; height: 100%;
+    width: 100%;
+    height: 100%;
     overflow: hidden;
     background: var(--bg);
     touch-action: none;
     overscroll-behavior: none;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    color: #cfe9ff;
-    -webkit-user-select: none; user-select: none;
+    color: var(--text);
+    -webkit-user-select: none;
+    user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
 
   #game {
     display: block;
-    width: 100%; height: 100%;
+    width: 100%;
+    height: 100%;
     cursor: crosshair;
   }
 
@@ -43,15 +52,28 @@
     font-family: inherit;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+    outline: none;
   }
 
   .hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
   /* ============================================================
+     SCROLLBAR (für Shop/Stats-Screens)
+     ============================================================ */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: rgba(10, 18, 30, 0.5); }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(90, 150, 210, 0.4);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(120, 190, 255, 0.6); }
+
+  /* ============================================================
      HUD
      ============================================================ */
   #hud {
-    position: fixed; inset: 0;
+    position: fixed;
+    inset: 0;
     pointer-events: none;
     z-index: 10;
     font-size: 12px;
@@ -60,8 +82,21 @@
   }
 
   .hud-tl { position: absolute; top: 14px; left: 16px; }
-  .hud-tr { position: absolute; top: 14px; right: 16px; display: flex; gap: 8px; pointer-events: auto; }
-  .hud-tc { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); width: min(340px, 56vw); }
+  .hud-tr {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    display: flex;
+    gap: 8px;
+    pointer-events: auto;
+  }
+  .hud-tc {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(360px, 56vw);
+  }
   .hud-bl { position: absolute; bottom: 16px; left: 16px; }
 
   .label {
@@ -70,17 +105,18 @@
     color: var(--dim);
     margin-bottom: 2px;
   }
+
   .value {
     font-size: 26px;
     font-weight: 700;
-    color: #eaf6ff;
+    color: var(--text-bright);
     line-height: 1;
-    text-shadow: 0 0 18px rgba(90,180,255,0.55);
+    text-shadow: 0 0 18px rgba(90, 180, 255, 0.55);
     font-variant-numeric: tabular-nums;
   }
   .value.small { font-size: 18px; }
 
-  /* Kombo */
+  /* Kombo-Zeile */
   .combo-row {
     display: flex;
     align-items: center;
@@ -91,18 +127,20 @@
     font-size: 20px;
     font-weight: 700;
     color: var(--gold);
-    text-shadow: 0 0 20px rgba(255,180,60,0.7);
+    text-shadow: 0 0 20px rgba(255, 180, 60, 0.7);
     transition: color 0.15s;
     will-change: transform;
   }
   .combo-bar {
-    width: 70px; height: 4px;
+    width: 70px;
+    height: 4px;
     border-radius: 2px;
-    background: rgba(60,90,130,0.3);
+    background: rgba(60, 90, 130, 0.3);
     overflow: hidden;
   }
   #comboFill {
-    height: 100%; width: 0%;
+    height: 100%;
+    width: 0%;
     background: var(--gold);
     border-radius: 2px;
     transition: width 0.08s linear;
@@ -119,43 +157,59 @@
   .meter {
     height: 9px;
     border-radius: 5px;
-    background: rgba(60,90,130,0.28);
-    border: 1px solid rgba(90,140,200,0.3);
+    background: rgba(60, 90, 130, 0.28);
+    border: 1px solid rgba(90, 140, 200, 0.3);
     overflow: hidden;
-    box-shadow: inset 0 0 10px rgba(0,0,0,0.6);
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.6);
   }
   .meter-fill {
-    height: 100%; width: 0%;
+    height: 100%;
+    width: 0%;
     border-radius: 5px;
     transition: width 0.06s linear, background 0.2s;
   }
   .meter-fill.od {
     background: linear-gradient(90deg, #1e6bff, #56e0ff);
-    box-shadow: 0 0 14px rgba(70,200,255,0.8);
+    box-shadow: 0 0 14px rgba(70, 200, 255, 0.8);
   }
   .meter-fill.od.active {
     background: linear-gradient(90deg, #ffb14a, #fff08a);
-    box-shadow: 0 0 22px rgba(255,210,90,1);
+    box-shadow: 0 0 22px rgba(255, 210, 90, 1);
   }
   .meter-fill.tidal {
     background: linear-gradient(90deg, #ff5a3c, #ff2d55);
-    box-shadow: 0 0 14px rgba(255,60,60,0.8);
+    box-shadow: 0 0 14px rgba(255, 60, 60, 0.8);
+  }
+  .meter-fill.fuel {
+    background: linear-gradient(90deg, #3fd67a, #7fe3a0);
+    box-shadow: 0 0 14px rgba(80, 220, 130, 0.6);
+  }
+  .meter-fill.fuel.low {
+    background: linear-gradient(90deg, #ff5a3c, #ffb14a);
+    box-shadow: 0 0 14px rgba(255, 120, 60, 0.8);
   }
 
   /* HUD-Buttons */
   .hud-tr button {
     pointer-events: auto;
     font-size: 15px;
-    width: 40px; height: 40px;
-    display: flex; align-items: center; justify-content: center;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     color: #a9d6ff;
-    background: rgba(20,36,56,0.7);
-    border: 1px solid rgba(90,150,210,0.4);
+    background: rgba(20, 36, 56, 0.7);
+    border: 1px solid rgba(90, 150, 210, 0.4);
     border-radius: 10px;
     backdrop-filter: blur(6px);
     transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.08s;
   }
-  .hud-tr button:hover { background: rgba(40,70,105,0.85); color: #fff; border-color: rgba(120,190,255,0.7); }
+  .hud-tr button:hover {
+    background: rgba(40, 70, 105, 0.85);
+    color: #fff;
+    border-color: var(--border-strong);
+  }
   .hud-tr button:active { transform: scale(0.92); }
 
   /* Hinweis */
@@ -177,19 +231,34 @@
   }
   #hint.fade { opacity: 0; }
 
+  /* Welt-Anzeige */
+  #worldTag {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    letter-spacing: 0.24em;
+    color: #4a6a88;
+    text-align: center;
+    white-space: nowrap;
+  }
+
   /* ============================================================
-     SCREENS (Menü, Pause, Game Over)
+     SCREENS (allgemein)
      ============================================================ */
   .screen {
-    position: fixed; inset: 0;
+    position: fixed;
+    inset: 0;
     z-index: 30;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: radial-gradient(circle at 50% 45%, rgba(10,14,28,0.78), rgba(2,3,8,0.96));
+    background: radial-gradient(circle at 50% 45%, rgba(10, 14, 28, 0.78), rgba(2, 3, 8, 0.96));
     backdrop-filter: blur(4px);
     transition: opacity 0.3s;
+    overflow-y: auto;
   }
 
   .panel {
@@ -198,10 +267,11 @@
     border-radius: 16px;
     background: var(--panel);
     border: 1px solid var(--border);
-    box-shadow: 0 0 60px rgba(40,120,255,0.18), inset 0 0 40px rgba(0,0,0,0.6);
+    box-shadow: 0 0 60px rgba(40, 120, 255, 0.18), inset 0 0 40px rgba(0, 0, 0, 0.6);
     text-align: center;
     animation: pop 0.25s cubic-bezier(0.2, 1.4, 0.5, 1);
   }
+
   @keyframes pop {
     from { transform: scale(0.94); opacity: 0; }
     to   { transform: scale(1);    opacity: 1; }
@@ -211,9 +281,10 @@
     font-size: 19px;
     letter-spacing: 0.26em;
     color: var(--warn);
-    text-shadow: 0 0 24px rgba(255,80,80,0.7);
+    text-shadow: 0 0 24px rgba(255, 80, 80, 0.7);
     margin-bottom: 4px;
   }
+
   .reason {
     font-size: 10px;
     letter-spacing: 0.18em;
@@ -233,8 +304,8 @@
     gap: 3px;
     padding: 9px 8px;
     border-radius: 9px;
-    background: rgba(255,255,255,0.035);
-    border: 1px solid rgba(90,150,210,0.16);
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(90, 150, 210, 0.16);
   }
   .stats span {
     font-size: 9px;
@@ -243,16 +314,20 @@
   }
   .stats b {
     font-size: 18px;
-    color: #eaf6ff;
+    color: var(--text-bright);
     font-variant-numeric: tabular-nums;
   }
   .stats .full { grid-column: 1 / -1; }
-  .stats .full b { font-size: 24px; color: var(--gold); text-shadow: 0 0 18px rgba(255,190,70,0.6); }
+  .stats .full b {
+    font-size: 24px;
+    color: var(--gold);
+    text-shadow: 0 0 18px rgba(255, 190, 70, 0.6);
+  }
 
   .unlocks {
     font-size: 10px;
     letter-spacing: 0.1em;
-    color: #7fd6a0;
+    color: var(--green);
     line-height: 1.7;
     margin-bottom: 16px;
     min-height: 1px;
@@ -262,8 +337,8 @@
     padding: 3px 9px;
     margin: 2px 3px;
     border-radius: 20px;
-    background: rgba(40,200,130,0.12);
-    border: 1px solid rgba(60,230,150,0.4);
+    background: rgba(40, 200, 130, 0.12);
+    border: 1px solid rgba(60, 230, 150, 0.4);
   }
 
   .btn-col {
@@ -271,6 +346,7 @@
     flex-direction: column;
     gap: 10px;
   }
+
   .btn-col button {
     width: 100%;
     font-size: 13px;
@@ -279,20 +355,27 @@
     padding: 13px;
     border-radius: 10px;
     color: #a9d6ff;
-    background: rgba(20,36,56,0.7);
-    border: 1px solid rgba(90,150,210,0.4);
+    background: rgba(20, 36, 56, 0.7);
+    border: 1px solid rgba(90, 150, 210, 0.4);
     transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.08s;
   }
-  .btn-col button:hover { background: rgba(40,70,105,0.85); color: #fff; border-color: rgba(120,190,255,0.7); }
+  .btn-col button:hover {
+    background: rgba(40, 70, 105, 0.85);
+    color: #fff;
+    border-color: var(--border-strong);
+  }
   .btn-col button:active { transform: scale(0.97); }
 
   .btn-col button.primary {
     color: #06121e;
     background: linear-gradient(180deg, #7fe3ff, #33a8ff);
     border: none;
-    box-shadow: 0 0 30px rgba(60,170,255,0.55);
+    box-shadow: 0 0 30px rgba(60, 170, 255, 0.55);
   }
-  .btn-col button.primary:hover { background: linear-gradient(180deg, #a8ecff, #4fbcff); color: #000; }
+  .btn-col button.primary:hover {
+    background: linear-gradient(180deg, #a8ecff, #4fbcff);
+    color: #000;
+  }
   .btn-col button.primary small {
     display: block;
     font-size: 9px;
@@ -304,100 +387,207 @@
   /* ============================================================
      HAUPTMENÜ
      ============================================================ */
-  #menu {
-    background: radial-gradient(circle at 50% 40%, rgba(8,14,28,0.72), rgba(2,3,8,0.96));
+  #menuScreen {
+    background: radial-gradient(circle at 50% 40%, rgba(8, 14, 28, 0.72), rgba(2, 3, 8, 0.96));
+    overflow-y: auto;
+    align-items: flex-start;
+    padding-top: 24px;
+    padding-bottom: 24px;
   }
+
   .menu-inner {
-    width: min(720px, 94vw);
+    width: min(760px, 96vw);
+    margin: auto;
     text-align: center;
   }
+
   .menu-inner h1 {
-    font-size: clamp(26px, 6.5vw, 54px);
+    font-size: clamp(26px, 6.5vw, 56px);
     letter-spacing: 0.26em;
     font-weight: 800;
     background: linear-gradient(180deg, #eaf8ff, #5ab4ff 60%, #2a6bd6);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    filter: drop-shadow(0 0 22px rgba(80,180,255,0.55));
+    filter: drop-shadow(0 0 22px rgba(80, 180, 255, 0.55));
     margin-bottom: 6px;
   }
+
   .tagline {
     font-size: 11px;
     letter-spacing: 0.34em;
     color: #5a80a6;
-    margin-bottom: 30px;
+    margin-bottom: 24px;
+  }
+
+  /* Credits-Anzeige */
+  .credits-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 18px;
+    margin-bottom: 22px;
+    border-radius: 30px;
+    background: rgba(255, 209, 102, 0.08);
+    border: 1px solid rgba(255, 209, 102, 0.35);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    color: var(--gold);
+  }
+  .credits-bar .credits-icon { font-size: 16px; }
+  .credits-bar b { font-size: 16px; font-variant-numeric: tabular-nums; }
+
+  /* Mode-Auswahl */
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--dim);
+    margin-bottom: 10px;
+    text-align: left;
+    padding-left: 4px;
   }
 
   .mode-cards {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    margin-bottom: 22px;
+    gap: 12px;
+    margin-bottom: 20px;
   }
+
   .mode-card {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 7px;
-    padding: 22px 14px;
+    gap: 6px;
+    padding: 18px 12px;
     border-radius: 14px;
-    background: rgba(16,28,44,0.72);
-    border: 1px solid rgba(80,140,200,0.28);
+    background: rgba(16, 28, 44, 0.72);
+    border: 1px solid rgba(80, 140, 200, 0.28);
     color: #a9d6ff;
     transition: all 0.18s;
     pointer-events: auto;
   }
   .mode-card:hover {
-    border-color: rgba(120,190,255,0.7);
-    background: rgba(28,50,78,0.85);
+    border-color: var(--border-strong);
+    background: rgba(28, 50, 78, 0.85);
     transform: translateY(-2px);
   }
   .mode-card.selected {
     border-color: var(--accent);
-    background: rgba(40,90,140,0.55);
-    box-shadow: 0 0 26px rgba(80,190,255,0.35), inset 0 0 20px rgba(80,190,255,0.12);
+    background: rgba(40, 90, 140, 0.55);
+    box-shadow: 0 0 26px rgba(80, 190, 255, 0.35), inset 0 0 20px rgba(80, 190, 255, 0.12);
   }
-  .mode-card .icon { font-size: 32px; }
+  .mode-card .icon { font-size: 28px; }
   .mode-card .name {
-    font-size: 13px;
+    font-size: 12px;
     letter-spacing: 0.18em;
     font-weight: 700;
-    color: #eaf6ff;
+    color: var(--text-bright);
   }
   .mode-card .desc {
-    font-size: 10px;
-    letter-spacing: 0.06em;
+    font-size: 9px;
+    letter-spacing: 0.05em;
     color: #6f8ba6;
     line-height: 1.5;
   }
 
-  .start-btn {
-    width: min(340px, 80%);
-    margin: 0 auto;
+  /* Welt-Anzeige im Menü */
+  .world-display {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    border-radius: 12px;
+    background: rgba(16, 28, 44, 0.55);
+    border: 1px solid rgba(80, 140, 200, 0.25);
+    text-align: left;
+  }
+  .world-display .wd-icon {
+    font-size: 32px;
+    flex-shrink: 0;
+  }
+  .world-display .wd-info { flex: 1; min-width: 0; }
+  .world-display .wd-name {
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    font-weight: 700;
+    color: var(--text-bright);
+    margin-bottom: 3px;
+  }
+  .world-display .wd-desc {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: #6f8ba6;
+    line-height: 1.4;
+  }
+  .world-display .wd-meta {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+  }
+  .world-display .wd-meta .stars { color: var(--gold); }
+  .world-display .wd-meta .mult { color: var(--accent); }
+
+  /* Großer Play-Button */
+  .play-btn {
+    width: min(360px, 88%);
+    margin: 0 auto 14px;
     display: block;
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 800;
     letter-spacing: 0.3em;
-    padding: 16px;
+    padding: 17px;
     border: none;
     border-radius: 12px;
     background: linear-gradient(180deg, #7fe3ff, #2b9cf5);
     color: #04121f;
-    box-shadow: 0 0 34px rgba(60,170,255,0.55);
+    box-shadow: 0 0 34px rgba(60, 170, 255, 0.55);
     transition: all 0.2s;
     opacity: 0.35;
     pointer-events: none;
   }
-  .start-btn.ready { opacity: 1; pointer-events: auto; }
-  .start-btn.ready:hover {
+  .play-btn.ready { opacity: 1; pointer-events: auto; }
+  .play-btn.ready:hover {
     background: linear-gradient(180deg, #a8ecff, #4fbcff);
     transform: translateY(-2px);
   }
-  .start-btn.ready:active { transform: scale(0.97); }
+  .play-btn.ready:active { transform: scale(0.97); }
+
+  /* Sub-Menü-Buttons */
+  .submenu {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    max-width: 520px;
+    margin: 0 auto 18px;
+  }
+  .submenu button {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    padding: 12px 6px;
+    border-radius: 10px;
+    color: #a9d6ff;
+    background: rgba(20, 36, 56, 0.7);
+    border: 1px solid rgba(90, 150, 210, 0.3);
+    transition: all 0.15s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  .submenu button:hover {
+    background: rgba(40, 70, 105, 0.85);
+    color: #fff;
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+  }
+  .submenu button:active { transform: scale(0.96); }
+  .submenu button .sm-icon { font-size: 18px; }
 
   .menu-stats {
-    margin-top: 20px;
     font-size: 10px;
     letter-spacing: 0.18em;
     color: #5a80a6;
@@ -405,27 +595,500 @@
   .menu-stats b { color: var(--gold); }
 
   /* ============================================================
+     WELTEN-SCREEN
+     ============================================================ */
+  #worldsScreen {
+    align-items: flex-start;
+    padding-top: 30px;
+    padding-bottom: 30px;
+  }
+
+  .screen-header {
+    width: min(900px, 94vw);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .screen-header h2 {
+    font-size: 18px;
+    letter-spacing: 0.26em;
+    color: var(--text-bright);
+    text-shadow: 0 0 20px rgba(90, 180, 255, 0.5);
+  }
+  .back-btn {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    padding: 9px 16px;
+    border-radius: 9px;
+    color: #a9d6ff;
+    background: rgba(20, 36, 56, 0.7);
+    border: 1px solid rgba(90, 150, 210, 0.35);
+    transition: all 0.15s;
+  }
+  .back-btn:hover {
+    background: rgba(40, 70, 105, 0.85);
+    color: #fff;
+    border-color: var(--border-strong);
+  }
+  .back-btn:active { transform: scale(0.96); }
+
+  .worlds-grid {
+    width: min(900px, 94vw);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 14px;
+  }
+
+  .world-card {
+    position: relative;
+    padding: 18px;
+    border-radius: 14px;
+    background: rgba(14, 24, 40, 0.8);
+    border: 1px solid rgba(80, 140, 200, 0.28);
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s;
+    overflow: hidden;
+  }
+  .world-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 30% 0%, var(--wc, rgba(80, 160, 255, 0.15)), transparent 70%);
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .world-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(40, 120, 255, 0.2);
+  }
+  .world-card.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 26px rgba(80, 190, 255, 0.35), inset 0 0 20px rgba(80, 190, 255, 0.08);
+  }
+  .world-card.locked {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .world-card.locked:hover {
+    transform: none;
+    border-color: rgba(80, 140, 200, 0.28);
+    box-shadow: none;
+  }
+
+  .world-card .wc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .world-card .wc-name {
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    font-weight: 700;
+    color: var(--text-bright);
+  }
+  .world-card .wc-lock {
+    font-size: 14px;
+    color: var(--warn);
+  }
+  .world-card .wc-desc {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: #6f8ba6;
+    line-height: 1.5;
+    margin-bottom: 12px;
+    min-height: 30px;
+    position: relative;
+  }
+  .world-card .wc-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    position: relative;
+  }
+  .world-card .wc-meta .stars { color: var(--gold); }
+  .world-card .wc-meta .mult { color: var(--accent); }
+  .world-card .wc-req {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    color: var(--warn);
+    margin-top: 8px;
+    position: relative;
+  }
+  .world-card .wc-selected {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    color: var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .world-card.selected .wc-selected { opacity: 1; }
+
+  /* ============================================================
+     SHOP-SCREEN
+     ============================================================ */
+  #shopScreen {
+    align-items: flex-start;
+    padding-top: 30px;
+    padding-bottom: 30px;
+  }
+
+  .shop-content {
+    width: min(900px, 94vw);
+  }
+
+  .shop-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+    width: min(900px, 94vw);
+  }
+  .shop-tabs button {
+    flex: 1;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    padding: 12px;
+    border-radius: 10px;
+    color: #a9d6ff;
+    background: rgba(20, 36, 56, 0.7);
+    border: 1px solid rgba(90, 150, 210, 0.3);
+    transition: all 0.15s;
+  }
+  .shop-tabs button:hover {
+    background: rgba(40, 70, 105, 0.85);
+    color: #fff;
+    border-color: var(--border-strong);
+  }
+  .shop-tabs button.active {
+    background: rgba(40, 90, 140, 0.55);
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 0 18px rgba(80, 190, 255, 0.25);
+  }
+
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+
+  .shop-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: rgba(14, 24, 40, 0.8);
+    border: 1px solid rgba(80, 140, 200, 0.25);
+    transition: all 0.15s;
+    text-align: left;
+  }
+  .shop-item:hover { border-color: rgba(120, 190, 255, 0.5); }
+  .shop-item.owned { opacity: 0.7; }
+  .shop-item.cant-afford { opacity: 0.65; }
+
+  .shop-icon {
+    font-size: 26px;
+    flex-shrink: 0;
+    width: 40px;
+    text-align: center;
+  }
+  .shop-info { flex: 1; min-width: 0; }
+  .shop-name {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    font-weight: 700;
+    color: var(--text-bright);
+    margin-bottom: 2px;
+  }
+  .shop-desc {
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    color: #6f8ba6;
+    line-height: 1.4;
+    margin-bottom: 4px;
+  }
+  .shop-level {
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+  .shop-effect {
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    color: var(--green);
+  }
+
+  .shop-buy {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: #06121e;
+    background: linear-gradient(180deg, #ffd166, #ffb14a);
+    border: none;
+    transition: all 0.15s;
+    flex-shrink: 0;
+    min-width: 74px;
+  }
+  .shop-buy:hover {
+    background: linear-gradient(180deg, #ffe08a, #ffc062);
+    transform: translateY(-1px);
+  }
+  .shop-buy:active { transform: scale(0.95); }
+  .shop-buy:disabled,
+  .shop-buy.owned-btn {
+    background: rgba(40, 60, 80, 0.6);
+    color: #6f8ba6;
+    cursor: default;
+    pointer-events: none;
+  }
+  .shop-buy:disabled:hover { transform: none; }
+
+  /* ============================================================
+     STATS-SCREEN
+     ============================================================ */
+  #statsScreen {
+    align-items: flex-start;
+    padding-top: 30px;
+    padding-bottom: 30px;
+  }
+
+  .stats-content {
+    width: min(720px, 94vw);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .stat-box {
+    padding: 14px;
+    border-radius: 12px;
+    background: rgba(14, 24, 40, 0.8);
+    border: 1px solid rgba(80, 140, 200, 0.22);
+    text-align: center;
+  }
+  .stat-box .sb-label {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--dim);
+    margin-bottom: 5px;
+  }
+  .stat-box .sb-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-bright);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 14px rgba(90, 180, 255, 0.4);
+  }
+  .stat-box .sb-value.gold { color: var(--gold); text-shadow: 0 0 14px rgba(255, 190, 70, 0.5); }
+
+  .achievements-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+  }
+  .achv {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(14, 24, 40, 0.7);
+    border: 1px solid rgba(80, 140, 200, 0.2);
+    text-align: left;
+    transition: all 0.15s;
+  }
+  .achv.unlocked {
+    border-color: rgba(60, 230, 150, 0.4);
+    background: rgba(20, 40, 30, 0.5);
+  }
+  .achv .achv-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+    filter: grayscale(1);
+    opacity: 0.4;
+  }
+  .achv.unlocked .achv-icon { filter: none; opacity: 1; }
+  .achv .achv-info { flex: 1; min-width: 0; }
+  .achv .achv-name {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    color: #8aa8c4;
+    margin-bottom: 2px;
+  }
+  .achv.unlocked .achv-name { color: var(--text-bright); }
+  .achv .achv-desc {
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    color: #5a7a96;
+    line-height: 1.4;
+  }
+  .achv.unlocked .achv-desc { color: #7fa8c0; }
+  .achv .achv-reward {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
+  /* ============================================================
+     SETTINGS-SCREEN
+     ============================================================ */
+  #settingsScreen {
+    align-items: flex-start;
+    padding-top: 30px;
+    padding-bottom: 30px;
+  }
+
+  .settings-content {
+    width: min(520px, 94vw);
+  }
+
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    background: rgba(14, 24, 40, 0.8);
+    border: 1px solid rgba(80, 140, 200, 0.22);
+  }
+  .setting-row .sr-label {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--text-bright);
+  }
+  .setting-row .sr-desc {
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    color: #6f8ba6;
+    margin-top: 3px;
+  }
+  .toggle {
+    position: relative;
+    width: 48px;
+    height: 26px;
+    border-radius: 13px;
+    background: rgba(60, 90, 130, 0.4);
+    border: 1px solid rgba(90, 140, 200, 0.3);
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #8aa8c4;
+    transition: all 0.2s;
+  }
+  .toggle.on {
+    background: rgba(40, 140, 220, 0.6);
+    border-color: var(--accent);
+  }
+  .toggle.on::after {
+    left: 24px;
+    background: var(--accent);
+    box-shadow: 0 0 12px rgba(120, 220, 255, 0.8);
+  }
+
+  .danger-btn {
+    width: 100%;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    padding: 13px;
+    border-radius: 10px;
+    color: var(--warn);
+    background: rgba(60, 20, 20, 0.5);
+    border: 1px solid rgba(255, 90, 60, 0.4);
+    transition: all 0.15s;
+    margin-top: 8px;
+  }
+  .danger-btn:hover {
+    background: rgba(100, 30, 30, 0.6);
+    border-color: rgba(255, 90, 60, 0.7);
+    color: #ff8870;
+  }
+
+  /* ============================================================
+     PAUSE / GAME-OVER / NOTIFICATION
+     ============================================================ */
+  .notification {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 22px;
+    border-radius: 12px;
+    background: rgba(10, 20, 34, 0.92);
+    border: 1px solid rgba(120, 190, 255, 0.5);
+    box-shadow: 0 0 30px rgba(60, 160, 255, 0.35);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--text-bright);
+    z-index: 60;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+    text-align: center;
+    max-width: 90vw;
+  }
+  .notification.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ============================================================
      RESPONSIVE
      ============================================================ */
-  @media (max-width: 620px) {
-    .hud-tc { width: 48vw; top: 62px; }
+  @media (max-width: 700px) {
+    .hud-tc { width: 52vw; top: 62px; }
     .value { font-size: 20px; }
     .hud-tr { top: 10px; right: 10px; }
     .hud-tr button { width: 36px; height: 36px; font-size: 13px; }
     #hint { top: 96px; font-size: 9px; }
-    .stats { grid-template-columns: 1fr 1fr; }
+    .submenu { grid-template-columns: repeat(4, 1fr); }
+    .submenu button { font-size: 9px; padding: 10px 4px; }
+    .submenu button .sm-icon { font-size: 16px; }
   }
-  @media (max-width: 540px) {
+  @media (max-width: 560px) {
     .mode-cards { grid-template-columns: 1fr; }
+    .worlds-grid { grid-template-columns: 1fr; }
+    .shop-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .achievements-list { grid-template-columns: 1fr; }
+    .submenu { grid-template-columns: repeat(2, 1fr); }
   }
-  @media (max-height: 460px) {
+  @media (max-height: 480px) {
     .panel { padding: 16px 18px 14px; }
     .panel h1 { font-size: 15px; }
     .stats b { font-size: 15px; }
     .stats .full b { font-size: 19px; }
-    .mode-card { padding: 14px 10px; }
+    .mode-card { padding: 12px 8px; }
     .menu-inner h1 { font-size: 24px; }
-    .tagline { margin-bottom: 16px; }
+    .tagline { margin-bottom: 14px; }
+    .credits-bar { margin-bottom: 14px; }
   }
 </style>
 </head>
@@ -433,7 +1096,9 @@
 
 <canvas id="game"></canvas>
 
-<!-- ================= HUD ================= -->
+<!-- ============================================================
+     HUD
+     ============================================================ -->
 <div id="hud" class="hidden">
   <div class="hud-tl">
     <div class="label">SCORE</div>
@@ -452,6 +1117,8 @@
   <div class="hud-tc">
     <div class="meter-label" id="odLabel">OVERDRIVE</div>
     <div class="meter"><div class="meter-fill od" id="odFill"></div></div>
+    <div class="meter-label" style="margin-top:8px" id="fuelLabel">TREIBSTOFF</div>
+    <div class="meter"><div class="meter-fill fuel" id="fuelFill"></div></div>
   </div>
 
   <div class="hud-bl">
@@ -462,14 +1129,23 @@
   </div>
 
   <div id="hint"></div>
+  <div id="worldTag">—</div>
 </div>
 
-<!-- ================= HAUPTMENÜ ================= -->
-<div id="menu" class="screen">
+<!-- ============================================================
+     HAUPTMENÜ
+     ============================================================ -->
+<div id="menuScreen" class="screen">
   <div class="menu-inner">
     <h1>ROCHE SKIMMER</h1>
     <p class="tagline">GRAVITATION · SLINGSHOTS · DANGER</p>
 
+    <div class="credits-bar">
+      <span class="credits-icon">✦</span>
+      CREDITS: <b id="menuCredits">0</b>
+    </div>
+
+    <div class="section-label">STEUERUNG WÄHLEN</div>
     <div class="mode-cards">
       <button class="mode-card" data-mode="touch">
         <div class="icon">📱</div>
@@ -483,7 +1159,39 @@
       </button>
     </div>
 
-    <button id="startBtn" class="start-btn" disabled>START</button>
+    <div class="section-label">AUSGEWÄHLTE WELT</div>
+    <div class="world-display" id="menuWorldDisplay">
+      <div class="wd-icon">🌍</div>
+      <div class="wd-info">
+        <div class="wd-name" id="menuWorldName">—</div>
+        <div class="wd-desc" id="menuWorldDesc">—</div>
+        <div class="wd-meta">
+          <span class="stars" id="menuWorldStars">★</span>
+          <span class="mult" id="menuWorldMult">×1</span>
+        </div>
+      </div>
+    </div>
+
+    <button id="startBtn" class="play-btn" disabled>START</button>
+
+    <div class="submenu">
+      <button id="openWorldsBtn">
+        <span class="sm-icon">🌌</span>
+        WELTEN
+      </button>
+      <button id="openShopBtn">
+        <span class="sm-icon">🛒</span>
+        SHOP
+      </button>
+      <button id="openStatsBtn">
+        <span class="sm-icon">📊</span>
+        STATS
+      </button>
+      <button id="openSettingsBtn">
+        <span class="sm-icon">⚙️</span>
+        OPTIONEN
+      </button>
+    </div>
 
     <div class="menu-stats">
       HIGHSCORE: <b id="menuHigh">0</b> &nbsp;·&nbsp; BESTE KOMBO: <b id="menuCombo">×1</b>
@@ -491,7 +1199,116 @@
   </div>
 </div>
 
-<!-- ================= PAUSE ================= -->
+<!-- ============================================================
+     WELTEN-SCREEN
+     ============================================================ -->
+<div id="worldsScreen" class="screen hidden">
+  <div style="width:100%;display:flex;flex-direction:column;align-items:center;">
+    <div class="screen-header">
+      <h2>WELTEN</h2>
+      <button class="back-btn" id="worldsBackBtn">← ZURÜCK</button>
+    </div>
+    <div class="worlds-grid" id="worldsGrid"></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SHOP-SCREEN
+     ============================================================ -->
+<div id="shopScreen" class="screen hidden">
+  <div style="width:100%;display:flex;flex-direction:column;align-items:center;">
+    <div class="screen-header">
+      <h2>SHOP</h2>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <div class="credits-bar" style="margin:0;">
+          <span class="credits-icon">✦</span>
+          <b id="shopCredits">0</b>
+        </div>
+        <button class="back-btn" id="shopBackBtn">← ZURÜCK</button>
+      </div>
+    </div>
+
+    <div class="shop-tabs">
+      <button data-tab="upgrades" class="active">UPGRADES</button>
+      <button data-tab="skins">SKINS</button>
+      <button data-tab="consumables">VERBRAUCHSGÜTER</button>
+    </div>
+
+    <div class="shop-content">
+      <div class="shop-grid" id="shopGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     STATS-SCREEN
+     ============================================================ -->
+<div id="statsScreen" class="screen hidden">
+  <div style="width:100%;display:flex;flex-direction:column;align-items:center;">
+    <div class="screen-header">
+      <h2>STATISTIK</h2>
+      <button class="back-btn" id="statsBackBtn">← ZURÜCK</button>
+    </div>
+
+    <div class="stats-content">
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="section-label" style="margin-bottom:12px;">ERRUNGENSCHAFTEN</div>
+      <div class="achievements-list" id="achievementsList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SETTINGS-SCREEN
+     ============================================================ -->
+<div id="settingsScreen" class="screen hidden">
+  <div style="width:100%;display:flex;flex-direction:column;align-items:center;">
+    <div class="screen-header">
+      <h2>OPTIONEN</h2>
+      <button class="back-btn" id="settingsBackBtn">← ZURÜCK</button>
+    </div>
+
+    <div class="settings-content">
+      <div class="setting-row">
+        <div>
+          <div class="sr-label">SOUND</div>
+          <div class="sr-desc">Alle Soundeffekte an/aus</div>
+        </div>
+        <div class="toggle" id="toggleSound"></div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="sr-label">FLUGBAHN-VORSCHAU</div>
+          <div class="sr-desc">Berechnete Orbit-Linie anzeigen</div>
+        </div>
+        <div class="toggle" id="togglePrediction"></div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="sr-label">SCREEN-SHAKE</div>
+          <div class="sr-desc">Kamerabeben bei Effekten</div>
+        </div>
+        <div class="toggle" id="toggleShake"></div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="sr-label">MAGNETFELD-ANZEIGE</div>
+          <div class="sr-desc">Reichweite des Magnetfelds anzeigen</div>
+        </div>
+        <div class="toggle" id="toggleMagnetVis"></div>
+      </div>
+
+      <button class="danger-btn" id="resetSaveBtn">SPEICHERSTAND ZURÜCKSETZEN</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAUSE-SCREEN
+     ============================================================ -->
 <div id="pauseScreen" class="screen hidden">
   <div class="panel">
     <h1 style="color:#7fe3ff;text-shadow:0 0 24px rgba(80,190,255,0.7)">PAUSE</h1>
@@ -504,7 +1321,9 @@
   </div>
 </div>
 
-<!-- ================= GAME OVER ================= -->
+<!-- ============================================================
+     GAME-OVER-SCREEN
+     ============================================================ -->
 <div id="overScreen" class="screen hidden">
   <div class="panel">
     <h1>SONDE ZERSTÖRT</h1>
@@ -515,7 +1334,9 @@
       <div><span>BESTE KOMBO</span><b id="finalCombo">×1</b></div>
       <div><span>SKIMS</span><b id="finalSkims">0</b></div>
       <div><span>MAX SPEED</span><b id="finalSpeed">0</b></div>
+      <div><span>CREDITS</span><b id="finalCredits">0</b></div>
       <div><span>HIGHSCORE</span><b id="finalHigh">0</b></div>
+      <div><span>WELT</span><b id="finalWorld">—</b></div>
     </div>
 
     <div class="unlocks" id="unlockList"></div>
@@ -527,18 +1348,27 @@
   </div>
 </div>
 
+<!-- ============================================================
+     NOTIFICATION
+     ============================================================ -->
+<div id="notification" class="notification"></div>
+
 <script>
 (() => {
 'use strict';
 
-/* ============================================================
+/* ================================================================
    0) HELFER
-   ============================================================ */
+   ================================================================ */
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-const lerp  = (a, b, t) => a + (b - a) * t;
-const rand  = (a, b) => a + Math.random() * (b - a);
-const dist2 = (ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay; return dx * dx + dy * dy; };
+const lerp = (a, b, t) => a + (b - a) * t;
+const rand = (a, b) => a + Math.random() * (b - a);
+const dist2 = (ax, ay, bx, by) => {
+  const dx = bx - ax, dy = by - ay;
+  return dx * dx + dy * dy;
+};
+const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, by - ay);
 
 function hexToRgba(hex, a) {
   const h = hex.replace('#', '');
@@ -546,217 +1376,533 @@ function hexToRgba(hex, a) {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }
 
-/* Deterministischer PRNG für Planeten-Details */
+/* Deterministischer PRNG (mulberry32) */
 function mulberry32(a) {
   return function () {
-    a |= 0; a = a + 0x6D2B79F5 | 0;
+    a |= 0;
+    a = a + 0x6D2B79F5 | 0;
     let t = Math.imul(a ^ a >>> 15, 1 | a);
     t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
 }
 
-/* ============================================================
+/* ================================================================
    1) KONFIGURATION
-   ============================================================ */
+   ================================================================ */
 const CFG = {
-  FIXED_DT:       1 / 240,
-  MAX_STEPS:      16,
-  WORLD_R:        3200,
-  SKIM_OUTER:     1.62,
-  BASE_THRUST:    200,
-  BASE_MAGNET:    310,
-  BASE_COLLECT:   30,
-  COMBO_TIMEOUT:  4.0,
-  SOFTENING:      500,
-  OVERDRIVE_MAX:  100,
-  OVERDRIVE_TIME: 6.0
+  FIXED_DT: 1 / 240,
+  MAX_STEPS: 16,
+  SKIM_OUTER: 1.62,
+  BASE_THRUST: 300,
+  BASE_MAGNET: 310,
+  BASE_COLLECT: 30,
+  BASE_COMBO_TIMEOUT: 4.0,
+  SOFTENING: 500,
+  OVERDRIVE_MAX: 100,
+  BASE_OVERDRIVE_TIME: 6.0,
+  FUEL_MAX: 100,
+  FUEL_THRUST_DRAIN: 10,
+  FUEL_REGEN: 30,
+  FUEL_CORE_GAIN: 15
 };
 
 const TIERS = [1, 1, 2, 3, 5, 8, 12, 17, 24, 33, 45, 60, 80, 110, 150, 200];
 
-/* ============================================================
-   2) HIMMELSKÖRPER
-   ============================================================ */
-const bodies = [
-  {
-    name: 'AURELIA', x: -950, y: 250, mu: 2.8e7,
-    radius: 95, roche: 170,
-    col: '#49b0ff', col2: '#0b2a4d', glow: '#2a86ff',
-    kind: 'planet', seed: 1337,
-    skimGlow: 0, hitFlash: 0, detail: null
-  },
-  {
-    name: 'BOREAS', x: 900, y: -450, mu: 6.5e7,
-    radius: 195, roche: 310,
-    col: '#ffb14a', col2: '#4a2408', glow: '#ff8a1e',
-    kind: 'gas', seed: 4242,
-    skimGlow: 0, hitFlash: 0, detail: null
-  },
-  {
-    name: 'NYX', x: 150, y: -950, mu: 2.6e7,
-    radius: 24, roche: 125,
-    col: '#b98cff', col2: '#0a0018', glow: '#8a5cff',
-    kind: 'hole', seed: 9001,
-    skimGlow: 0, hitFlash: 0, detail: null
-  },
-  {
-    name: 'VESTA', x: 1350, y: 650, mu: 1.1e7,
-    radius: 48, roche: 100,
-    col: '#7fe3a0', col2: '#0a2a1a', glow: '#3fd67a',
-    kind: 'moon', seed: 777,
-    skimGlow: 0, hitFlash: 0, detail: null
-  }
-];
+/* ================================================================
+   2) SAVE-SYSTEM
+   ================================================================ */
+const SAVE_KEY = 'rs_save_v2';
 
-/* Detail-Spots für Planeten/Monde generieren */
-for (const b of bodies) {
-  if (b.kind === 'planet' || b.kind === 'moon') {
-    const rng = mulberry32(b.seed);
-    b.detail = [];
-    const n = 10 + Math.floor(rng() * 8);
-    for (let i = 0; i < n; i++) {
-      b.detail.push({
-        a: rng() * TAU,
-        d: rng() * 0.85,
-        r: 0.06 + rng() * 0.14,
-        al: 0.06 + rng() * 0.12
-      });
+function createDefaultSave() {
+  return {
+    credits: 0,
+    highscore: 0,
+    bestCombo: 1,
+    worlds: ['aurelia'],
+    upgrades: {},
+    skins: ['default'],
+    selectedSkin: 'default',
+    selectedWorld: 'aurelia',
+    achievements: [],
+    consumables: {},
+    stats: {
+      totalRuns: 0,
+      totalSkims: 0,
+      totalCores: 0,
+      totalScore: 0,
+      totalPlaytime: 0,
+      totalDeaths: 0,
+      bestWorld: '',
+      bestScore: 0
+    },
+    settings: {
+      muted: false,
+      mode: 'kbm',
+      showPrediction: true,
+      screenShake: true,
+      magnetVis: true
     }
+  };
+}
+
+let SAVE = loadSave();
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return createDefaultSave();
+    const parsed = JSON.parse(raw);
+    const def = createDefaultSave();
+    /* Merge tief, damit neue Felder nicht fehlen */
+    const merged = Object.assign({}, def, parsed);
+    merged.settings = Object.assign({}, def.settings, parsed.settings || {});
+    merged.stats = Object.assign({}, def.stats, parsed.stats || {});
+    if (!Array.isArray(merged.worlds)) merged.worlds = ['aurelia'];
+    if (!Array.isArray(merged.skins)) merged.skins = ['default'];
+    if (!Array.isArray(merged.achievements)) merged.achievements = [];
+    if (!merged.upgrades || typeof merged.upgrades !== 'object') merged.upgrades = {};
+    if (!merged.consumables || typeof merged.consumables !== 'object') merged.consumables = {};
+    return merged;
+  } catch (e) {
+    return createDefaultSave();
   }
 }
 
-/* ============================================================
-   3) SPIELZUSTAND
-   ============================================================ */
-const ship = {
-  x: 0, y: 0, vx: 0, vy: 0, angle: -Math.PI / 2,
-  trail: [],
-  thrustDirX: 0, thrustDirY: 0, thrustMag: 0,
-  thrusting: false
-};
+let saveTimer = 0;
+function saveGame(immediate) {
+  if (immediate) {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {}
+    return;
+  }
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {}
+  }, 200);
+}
 
-const state = {
-  phase: 'menu',        // 'menu' | 'playing' | 'paused' | 'gameover'
-  mode: 'kbm',          // 'touch' | 'kbm'
-  time: 0,
-  score: 0,
-  combo: 0,
-  comboTimer: 0,
-  comboPulse: 0,
-  overdrive: 0,
-  overdriveTimer: 0,
-  tidal: 0,
-  skims: 0,
-  maxSpeed: 0,
-  maxCombo: 0,
-  coresCollected: 0,
-  skimStrength: 0,
-  skimActive: false,
-  skimBody: null,
-  skimTick: 0,
-  wasSkimming: false,
-  coreSpawnTimer: 0,
-  ambientTimer: 0,
-  exhaustTimer: 0,
-  skimParticleTimer: 0,
-  deathReason: ''
-};
+function resetSave() {
+  SAVE = createDefaultSave();
+  saveGame(true);
+  toast('Speicherstand zurückgesetzt');
+  refreshAllUI();
+}
 
-const cores = [];
-const particles = [];
+/* ================================================================
+   3) SPIELDATEN: UPGRADES / SKINS / WORLDS / ACHIEVEMENTS
+   ================================================================ */
 
-/* Kamera */
-const cam = { x: 0, y: 0, zoom: 0.7, targetZoom: 0.7 };
-let shake = 0;
-let hitStop = 0;
+/* --- Upgrades --- */
+const UPGRADES = [
+  {
+    id: 'hull',
+    name: 'Verstärkte Hülle',
+    desc: 'Reduziert Gezeiten-Stress pro Stufe.',
+    icon: '🛡️',
+    maxLevel: 5,
+    costs: [300, 600, 1200, 2400, 4800],
+    effectText: (lvl) => lvl === 0 ? 'Kein Bonus' : `-${lvl * 15}% Gezeiten-Stress`
+  },
+  {
+    id: 'thruster',
+    name: 'Ionen-Booster',
+    desc: 'Erhöht die Schubkraft pro Stufe.',
+    icon: '🚀',
+    maxLevel: 5,
+    costs: [400, 800, 1600, 3200, 6400],
+    effectText: (lvl) => lvl === 0 ? 'Kein Bonus' : `+${lvl * 20}% Schub`
+  },
+  {
+    id: 'magnet',
+    name: 'Magnetfeld',
+    desc: 'Erhöht die Sammelreichweite pro Stufe.',
+    icon: '🧲',
+    maxLevel: 4,
+    costs: [500, 1000, 2000, 4000],
+    effectText: (lvl) => lvl === 0 ? 'Kein Bonus' : `+${lvl * 25}% Reichweite`
+  },
+  {
+    id: 'overdrive',
+    name: 'Overdrive-Kapazität',
+    desc: 'Verlängert die Overdrive-Dauer pro Stufe.',
+    icon: '⚡',
+    maxLevel: 3,
+    costs: [800, 1600, 3200],
+    effectText: (lvl) => lvl === 0 ? 'Kein Bonus' : `+${lvl * 1.5}s Overdrive`
+  },
+  {
+    id: 'combo',
+    name: 'Kombo-Stabilisator',
+    desc: 'Verlängert die Kombo-Zeit pro Stufe.',
+    icon: '🔥',
+    maxLevel: 3,
+    costs: [600, 1200, 2400],
+    effectText: (lvl) => lvl === 0 ? 'Kein Bonus' : `+${lvl * 0.6}s Kombo-Zeit`
+  },
+  {
+    id: 'fuel',
+    name: 'Treibstoff-Tank',
+    desc: 'Erhöht die Tankkapazität pro Stufe.',
+    icon: '⛽',
+    maxLevel: 3,
+    costs: [450, 900, 1800],
+    effectText: (lvl) => lvl === 0 ? 'Kein Bonus' : `+${lvl * 25}% Tank`
+  }
+];
 
-/* ============================================================
+/* --- Skins --- */
+const SKINS = [
+  {
+    id: 'default',
+    name: 'Standard',
+    desc: 'Die Standard-Sonde.',
+    color: '#7fe3ff',
+    accent: '#4fb8e8',
+    cost: 0,
+    defaultOwned: true
+  },
+  {
+    id: 'plasma',
+    name: 'Plasma',
+    desc: 'Rote Sonde mit heißem Glühen.',
+    color: '#ff7a6b',
+    accent: '#ff3d2e',
+    cost: 1500,
+    defaultOwned: false
+  },
+  {
+    id: 'void',
+    name: 'Void',
+    desc: 'Violette Sonde aus dunkler Materie.',
+    color: '#c08cff',
+    accent: '#8a5cff',
+    cost: 4000,
+    defaultOwned: false
+  },
+  {
+    id: 'gold',
+    name: 'Gold',
+    desc: 'Goldene Sonde mit edlem Glanz.',
+    color: '#ffd166',
+    accent: '#ffb14a',
+    cost: 8000,
+    defaultOwned: false
+  },
+  {
+    id: 'spectral',
+    name: 'Spectral',
+    desc: 'Grüne Sonde mit Geister-Energie.',
+    color: '#7fe3a0',
+    accent: '#3fd67a',
+    cost: 15000,
+    defaultOwned: false
+  }
+];
+
+/* --- Consumables (pro Run) --- */
+const CONSUMABLES = [
+  {
+    id: 'shield',
+    name: 'Schild',
+    desc: 'Absorbiert einen Crash pro Run.',
+    icon: '🛡️',
+    cost: 400
+  },
+  {
+    id: 'boost',
+    name: 'Start-Boost',
+    desc: 'Startet mit zusätzlicher Geschwindigkeit.',
+    icon: '💨',
+    cost: 250
+  },
+  {
+    id: 'magnetSurge',
+    name: 'Magnet-Impuls',
+    desc: 'Verdoppelt die Sammelreichweite für 15s.',
+    icon: '🧲',
+    cost: 350
+  },
+  {
+    id: 'fuelCell',
+    name: 'Notfall-Tank',
+    desc: 'Startet mit vollem Treibstoff.',
+    icon: '⛽',
+    cost: 200
+  }
+];
+
+/* --- Worlds --- */
+const WORLDS = [
+  {
+    id: 'aurelia',
+    name: 'AURELIA SYSTEM',
+    desc: 'Ein ruhiges Grenzsystem mit drei Planeten und einem kleinen Schwarzen Loch.',
+    icon: '🌍',
+    difficulty: 1,
+    scoreMult: 1,
+    unlockType: 'free',
+    unlockReq: 0,
+    worldR: 6000,
+    zoom: 0.55,
+    startX: 0, startY: 0, startVX: 70, startVY: -40,
+    bgTop: '#0a1424', bgMid: '#060a14', bgBot: '#02030a',
+    accent: '#49b0ff',
+    nebulaColors: [
+      [70, 40, 160, 0.13],
+      [20, 90, 160, 0.11],
+      [140, 50, 120, 0.09],
+      [30, 120, 140, 0.09]
+    ],
+    bodies: [
+      { kind: 'planet', name: 'Aurelia', x: -2200, y: 900, mu: 1.8e7, radius: 95, roche: 170, col: '#49b0ff', col2: '#0b2a4d', glow: '#2a86ff', seed: 1337 },
+      { kind: 'planet', name: 'Boreas', x: 2400, y: -1300, mu: 3.5e7, radius: 190, roche: 300, col: '#ffb14a', col2: '#4a2408', glow: '#ff8a1e', seed: 4242 },
+      { kind: 'moon', name: 'Vesta', x: 1600, y: 2000, mu: 8e6, radius: 48, roche: 100, col: '#7fe3a0', col2: '#0a2a1a', glow: '#3fd67a', seed: 777 },
+      { kind: 'hole', name: 'Nyx', x: -1200, y: -2600, mu: 1.5e7, radius: 24, roche: 125, col: '#b98cff', col2: '#0a0018', glow: '#8a5cff', seed: 9001 }
+    ]
+  },
+  {
+    id: 'boreas',
+    name: 'BOREAS GIANTS',
+    desc: 'Drei gewaltige Gasriesen mit Ringen dominieren dieses System.',
+    icon: '🪐',
+    difficulty: 2,
+    scoreMult: 1.5,
+    unlockType: 'score',
+    unlockReq: 3000,
+    worldR: 10000,
+    zoom: 0.35,
+    startX: 0, startY: 0, startVX: 80, startVY: -50,
+    bgTop: '#140a04', bgMid: '#0a0602', bgBot: '#030201',
+    accent: '#ffb14a',
+    nebulaColors: [
+      [160, 90, 40, 0.14],
+      [120, 50, 20, 0.11],
+      [90, 60, 140, 0.08],
+      [40, 80, 120, 0.07]
+    ],
+    bodies: [
+      { kind: 'gas', name: 'Boreas', x: -3500, y: 1500, mu: 5e7, radius: 220, roche: 340, col: '#ffb14a', col2: '#4a2408', glow: '#ff8a1e', seed: 1111 },
+      { kind: 'gas', name: 'Hyperion', x: 3800, y: -2000, mu: 6e7, radius: 250, roche: 380, col: '#ffd166', col2: '#6a3a08', glow: '#ffb14a', seed: 2222 },
+      { kind: 'gas', name: 'Cronos', x: 0, y: -4000, mu: 4.5e7, radius: 200, roche: 320, col: '#ff8a5c', col2: '#4a1808', glow: '#ff6b3c', seed: 3333 },
+      { kind: 'moon', name: 'Tethys', x: -1800, y: 3200, mu: 1e7, radius: 55, roche: 110, col: '#7fe3a0', col2: '#0a2a1a', glow: '#3fd67a', seed: 4444 },
+      { kind: 'moon', name: 'Rhea', x: 3200, y: 2400, mu: 1.2e7, radius: 60, roche: 120, col: '#8fd6ff', col2: '#0a1a2a', glow: '#4fa8e8', seed: 5555 }
+    ]
+  },
+  {
+    id: 'nyx',
+    name: 'NYX RIFT',
+    desc: 'Schwarze Löcher und ein Neutronenstern machen diesen Ort extrem gefährlich.',
+    icon: '🕳️',
+    difficulty: 3,
+    scoreMult: 2.5,
+    unlockType: 'score',
+    unlockReq: 12000,
+    worldR: 12000,
+    zoom: 0.30,
+    startX: 0, startY: 0, startVX: 90, startVY: -60,
+    bgTop: '#0a0618', bgMid: '#060410', bgBot: '#020108',
+    accent: '#b98cff',
+    nebulaColors: [
+      [120, 60, 200, 0.15],
+      [60, 30, 140, 0.12],
+      [180, 40, 120, 0.10],
+      [40, 60, 160, 0.09]
+    ],
+    bodies: [
+      { kind: 'hole', name: 'Nyx Major', x: -4500, y: -2000, mu: 3e7, radius: 28, roche: 140, col: '#b98cff', col2: '#0a0018', glow: '#8a5cff', seed: 6666 },
+      { kind: 'hole', name: 'Nyx Minor', x: 4500, y: 2500, mu: 3.5e7, radius: 30, roche: 150, col: '#c08cff', col2: '#0a0018', glow: '#9a6cff', seed: 7777 },
+      { kind: 'neutron', name: 'Pulsar', x: 0, y: -5000, mu: 2.5e7, radius: 14, roche: 90, col: '#eaf6ff', col2: '#0a1a2a', glow: '#cfe9ff', seed: 8888 },
+      { kind: 'planet', name: 'Erebos', x: -2000, y: 3500, mu: 1.5e7, radius: 110, roche: 190, col: '#49b0ff', col2: '#0b2a4d', glow: '#2a86ff', seed: 9999 },
+      { kind: 'planet', name: 'Thanatos', x: 3000, y: -3000, mu: 1.8e7, radius: 120, roche: 200, col: '#ff5a3c', col2: '#4a1008', glow: '#ff4d2e', seed: 1010 }
+    ]
+  },
+  {
+    id: 'helios',
+    name: 'HELIOS CORE',
+    desc: 'Ein supermassives Schwarzes Loch im Zentrum fordert alles.',
+    icon: '☀️',
+    difficulty: 4,
+    scoreMult: 4,
+    unlockType: 'score',
+    unlockReq: 30000,
+    worldR: 14000,
+    zoom: 0.25,
+    startX: 0, startY: 0, startVX: 100, startVY: -70,
+    bgTop: '#140a04', bgMid: '#0a0602', bgBot: '#030201',
+    accent: '#ffd166',
+    nebulaColors: [
+      [200, 120, 40, 0.16],
+      [160, 80, 30, 0.13],
+      [120, 40, 60, 0.11],
+      [80, 40, 120, 0.08]
+    ],
+    bodies: [
+      { kind: 'smbh', name: 'Helios', x: 0, y: 0, mu: 8e7, radius: 45, roche: 250, col: '#ffd166', col2: '#4a2008', glow: '#ffb14a', seed: 1212 },
+      { kind: 'planet', name: 'Pyra', x: -6000, y: 2000, mu: 2.5e7, radius: 140, roche: 230, col: '#ff8a5c', col2: '#4a1808', glow: '#ff6b3c', seed: 1313 },
+      { kind: 'planet', name: 'Cinder', x: 6000, y: -2500, mu: 2.8e7, radius: 150, roche: 240, col: '#ffb14a', col2: '#4a2408', glow: '#ff8a1e', seed: 1414 },
+      { kind: 'planet', name: 'Ash', x: -2000, y: -6000, mu: 2.2e7, radius: 130, roche: 220, col: '#49b0ff', col2: '#0b2a4d', glow: '#2a86ff', seed: 1515 },
+      { kind: 'planet', name: 'Ember', x: 3000, y: 6000, mu: 2.4e7, radius: 135, roche: 225, col: '#7fe3a0', col2: '#0a2a1a', glow: '#3fd67a', seed: 1616 },
+      { kind: 'moon', name: 'Spark', x: -7000, y: -3500, mu: 9e6, radius: 50, roche: 105, col: '#ffd166', col2: '#4a3a08', glow: '#ffb14a', seed: 1717 }
+    ]
+  }
+];
+
+/* --- Achievements --- */
+const ACHIEVEMENTS = [
+  { id: 'first_skim', name: 'Erster Skim', desc: 'Führe deinen ersten Skim aus.', icon: '🎯', reward: 100, check: (s) => s.totalSkims >= 1 },
+  { id: 'combo_5', name: 'Kombo ×5', desc: 'Erreiche eine Kombo von ×5.', icon: '🔥', reward: 200, check: (s) => s.bestCombo >= 5 },
+  { id: 'combo_10', name: 'Kombo ×10', desc: 'Erreiche eine Kombo von ×10.', icon: '🔥🔥', reward: 500, check: (s) => s.bestCombo >= 10 },
+  { id: 'combo_25', name: 'Kombo ×25', desc: 'Erreiche eine Kombo von ×25.', icon: '🔥🔥🔥', reward: 1500, check: (s) => s.bestCombo >= 25 },
+  { id: 'score_5k', name: '5000 Punkte', desc: 'Erreiche 5000 Punkte in einem Run.', icon: '⭐', reward: 300, check: (s) => s.bestScore >= 5000 },
+  { id: 'score_20k', name: '20000 Punkte', desc: 'Erreiche 20000 Punkte in einem Run.', icon: '🌟', reward: 1000, check: (s) => s.bestScore >= 20000 },
+  { id: 'score_50k', name: '50000 Punkte', desc: 'Erreiche 50000 Punkte in einem Run.', icon: '💫', reward: 3000, check: (s) => s.bestScore >= 50000 },
+  { id: 'skims_10', name: '10 Skims', desc: 'Führe 10 Skims insgesamt aus.', icon: '🎯', reward: 150, check: (s) => s.totalSkims >= 10 },
+  { id: 'skims_50', name: '50 Skims', desc: 'Führe 50 Skims insgesamt aus.', icon: '🎯🎯', reward: 600, check: (s) => s.totalSkims >= 50 },
+  { id: 'skims_200', name: '200 Skims', desc: 'Führe 200 Skims insgesamt aus.', icon: '🎯🎯🎯', reward: 2500, check: (s) => s.totalSkims >= 200 },
+  { id: 'cores_100', name: '100 Kerne', desc: 'Sammle 100 Anomalie-Kerne.', icon: '💎', reward: 400, check: (s) => s.totalCores >= 100 },
+  { id: 'cores_1000', name: '1000 Kerne', desc: 'Sammle 1000 Anomalie-Kerne.', icon: '💎💎', reward: 3000, check: (s) => s.totalCores >= 1000 },
+  { id: 'runs_10', name: '10 Runs', desc: 'Starte 10 Runs.', icon: '🏁', reward: 200, check: (s) => s.totalRuns >= 10 },
+  { id: 'runs_50', name: '50 Runs', desc: 'Starte 50 Runs.', icon: '🏁🏁', reward: 1000, check: (s) => s.totalRuns >= 50 },
+  { id: 'world_boreas', name: 'Boreas erreicht', desc: 'Schalte das Boreas-System frei.', icon: '🪐', reward: 500, check: (s) => SAVE.worlds.includes('boreas') },
+  { id: 'world_nyx', name: 'Nyx erreicht', desc: 'Schalte den Nyx-Rift frei.', icon: '🕳️', reward: 1500, check: (s) => SAVE.worlds.includes('nyx') },
+  { id: 'world_helios', name: 'Helios erreicht', desc: 'Schalte den Helios-Core frei.', icon: '☀️', reward: 5000, check: (s) => SAVE.worlds.includes('helios') }
+];
+
+/* ================================================================
    4) DOM-REFERENZEN
-   ============================================================ */
+   ================================================================ */
 const el = {
-  hud:         document.getElementById('hud'),
-  score:       document.getElementById('scoreVal'),
-  combo:       document.getElementById('comboVal'),
-  comboFill:   document.getElementById('comboFill'),
-  speed:       document.getElementById('speedVal'),
-  tidal:       document.getElementById('tidalFill'),
-  od:          document.getElementById('odFill'),
-  odLabel:     document.getElementById('odLabel'),
-  hint:        document.getElementById('hint'),
-  menu:        document.getElementById('menu'),
-  startBtn:    document.getElementById('startBtn'),
-  menuHigh:    document.getElementById('menuHigh'),
-  menuCombo:   document.getElementById('menuCombo'),
+  hud: document.getElementById('hud'),
+  score: document.getElementById('scoreVal'),
+  combo: document.getElementById('comboVal'),
+  comboFill: document.getElementById('comboFill'),
+  speed: document.getElementById('speedVal'),
+  tidal: document.getElementById('tidalFill'),
+  od: document.getElementById('odFill'),
+  odLabel: document.getElementById('odLabel'),
+  fuel: document.getElementById('fuelFill'),
+  fuelLabel: document.getElementById('fuelLabel'),
+  hint: document.getElementById('hint'),
+  worldTag: document.getElementById('worldTag'),
+
+  menuScreen: document.getElementById('menuScreen'),
+  menuCredits: document.getElementById('menuCredits'),
+  menuWorldName: document.getElementById('menuWorldName'),
+  menuWorldDesc: document.getElementById('menuWorldDesc'),
+  menuWorldStars: document.getElementById('menuWorldStars'),
+  menuWorldMult: document.getElementById('menuWorldMult'),
+  menuHigh: document.getElementById('menuHigh'),
+  menuCombo: document.getElementById('menuCombo'),
+  startBtn: document.getElementById('startBtn'),
+
+  worldsScreen: document.getElementById('worldsScreen'),
+  worldsGrid: document.getElementById('worldsGrid'),
+  worldsBackBtn: document.getElementById('worldsBackBtn'),
+
+  shopScreen: document.getElementById('shopScreen'),
+  shopGrid: document.getElementById('shopGrid'),
+  shopCredits: document.getElementById('shopCredits'),
+  shopBackBtn: document.getElementById('shopBackBtn'),
+
+  statsScreen: document.getElementById('statsScreen'),
+  statsGrid: document.getElementById('statsGrid'),
+  achievementsList: document.getElementById('achievementsList'),
+  statsBackBtn: document.getElementById('statsBackBtn'),
+
+  settingsScreen: document.getElementById('settingsScreen'),
+  settingsBackBtn: document.getElementById('settingsBackBtn'),
+  toggleSound: document.getElementById('toggleSound'),
+  togglePrediction: document.getElementById('togglePrediction'),
+  toggleShake: document.getElementById('toggleShake'),
+  toggleMagnetVis: document.getElementById('toggleMagnetVis'),
+  resetSaveBtn: document.getElementById('resetSaveBtn'),
+
   pauseScreen: document.getElementById('pauseScreen'),
-  overScreen:  document.getElementById('overScreen'),
+  overScreen: document.getElementById('overScreen'),
   deathReason: document.getElementById('deathReason'),
-  finalScore:  document.getElementById('finalScore'),
-  finalCombo:  document.getElementById('finalCombo'),
-  finalSkims:  document.getElementById('finalSkims'),
-  finalSpeed:  document.getElementById('finalSpeed'),
-  finalHigh:   document.getElementById('finalHigh'),
-  unlockList:  document.getElementById('unlockList'),
-  soundBtn:    document.getElementById('soundBtn'),
-  pauseBtn:    document.getElementById('pauseBtn'),
-  retryBtn:    document.getElementById('retryBtn')
+  finalScore: document.getElementById('finalScore'),
+  finalCombo: document.getElementById('finalCombo'),
+  finalSkims: document.getElementById('finalSkims'),
+  finalSpeed: document.getElementById('finalSpeed'),
+  finalCredits: document.getElementById('finalCredits'),
+  finalHigh: document.getElementById('finalHigh'),
+  finalWorld: document.getElementById('finalWorld'),
+  unlockList: document.getElementById('unlockList'),
+  retryBtn: document.getElementById('retryBtn'),
+  overMenuBtn: document.getElementById('overMenuBtn'),
+
+  soundBtn: document.getElementById('soundBtn'),
+  pauseBtn: document.getElementById('pauseBtn'),
+
+  notification: document.getElementById('notification')
 };
 
-/* ============================================================
-   5) CANVAS, RESIZE, STERNE, NEBEL
-   ============================================================ */
+/* ================================================================
+   5) CANVAS / RESIZE / STERNE / NEBEL
+   ================================================================ */
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d', { alpha: false });
 
 let W = 0, H = 0, DPR = 1;
 let stars = [];
-const nebulaSprites = [];
+let nebulaSprites = [];
 
 function baseZoom() {
-  return clamp(Math.min(W, H) / 1150, 0.42, 1.25);
+  const world = getCurrentWorld();
+  return world ? world.zoom : 0.55;
 }
 
 function buildStars() {
   stars = [];
-  const count = Math.round((W * H) / 5200);
+  const count = Math.round((W * H) / 4200);
   for (let i = 0; i < count; i++) {
-    const layer = i % 3; // 0 = fern, 1 = mittel, 2 = nah
-    const p = layer === 0 ? 0.04 : layer === 1 ? 0.11 : 0.2;
+    const layer = i % 4;
+    const p = layer === 0 ? 0.025 : layer === 1 ? 0.06 : layer === 2 ? 0.11 : 0.18;
+    const r = layer === 3 ? rand(0.8, 1.8) : layer === 2 ? rand(0.5, 1.2) : layer === 1 ? rand(0.35, 0.9) : rand(0.25, 0.7);
+    const a = layer === 0 ? rand(0.15, 0.4) : layer === 1 ? rand(0.25, 0.6) : layer === 2 ? rand(0.4, 0.75) : rand(0.55, 0.95);
+    const col = layer === 3 && Math.random() < 0.22 ? '#ffe0b0'
+      : layer === 3 && Math.random() < 0.12 ? '#ff9f9f'
+        : layer === 2 && Math.random() < 0.1 ? '#a0e0ff'
+          : '#cfe6ff';
     stars.push({
       x: Math.random() * W,
       y: Math.random() * H,
-      r: layer === 2 ? rand(0.8, 1.7) : layer === 1 ? rand(0.5, 1.2) : rand(0.3, 0.9),
-      p,
-      a: layer === 0 ? rand(0.2, 0.5) : layer === 1 ? rand(0.35, 0.7) : rand(0.5, 0.95),
+      r, p, a, col,
       tw: Math.random() * TAU,
-      col: layer === 2 && Math.random() < 0.2 ? '#ffe0b0' : '#cfe6ff'
+      twSpeed: 0.8 + Math.random() * 2.2
     });
   }
 }
 
 function buildNebulaSprites() {
-  nebulaSprites.length = 0;
+  nebulaSprites = [];
+  const world = getCurrentWorld();
+  const colors = world ? world.nebulaColors : [[70, 40, 160, 0.12]];
   const defs = [
-    { x: 0.15, y: 0.25, r: 0.55, col: [70, 40, 160],  a: 0.13, p: 0.020 },
-    { x: 0.80, y: 0.65, r: 0.60, col: [20, 90, 160],  a: 0.11, p: 0.030 },
-    { x: 0.50, y: 0.10, r: 0.45, col: [140, 50, 120], a: 0.09, p: 0.015 },
-    { x: 0.10, y: 0.85, r: 0.50, col: [30, 120, 140], a: 0.09, p: 0.025 },
-    { x: 0.88, y: 0.15, r: 0.50, col: [90, 60, 180],  a: 0.08, p: 0.020 }
+    { x: 0.15, y: 0.25, r: 0.60, p: 0.015 },
+    { x: 0.80, y: 0.65, r: 0.65, p: 0.025 },
+    { x: 0.50, y: 0.10, r: 0.50, p: 0.012 },
+    { x: 0.10, y: 0.85, r: 0.55, p: 0.020 },
+    { x: 0.90, y: 0.15, r: 0.55, p: 0.018 }
   ];
   const SIZE = 512;
-  for (const d of defs) {
-    const c = document.createElement('canvas');
-    c.width = SIZE; c.height = SIZE;
-    const cx = c.getContext('2d');
-    const g = cx.createRadialGradient(SIZE/2, SIZE/2, 0, SIZE/2, SIZE/2, SIZE/2);
-    g.addColorStop(0,    `rgba(${d.col[0]},${d.col[1]},${d.col[2]},${d.a})`);
-    g.addColorStop(0.5,  `rgba(${d.col[0]},${d.col[1]},${d.col[2]},${d.a * 0.4})`);
-    g.addColorStop(1,    `rgba(${d.col[0]},${d.col[1]},${d.col[2]},0)`);
+  for (let i = 0; i < Math.min(defs.length, colors.length); i++) {
+    const d = defs[i];
+    const c = colors[i];
+    const cv = document.createElement('canvas');
+    cv.width = SIZE;
+    cv.height = SIZE;
+    const cx = cv.getContext('2d');
+    const g = cx.createRadialGradient(SIZE / 2, SIZE / 2, 0, SIZE / 2, SIZE / 2, SIZE / 2);
+    g.addColorStop(0, `rgba(${c[0]},${c[1]},${c[2]},${c[3]})`);
+    g.addColorStop(0.4, `rgba(${c[0]},${c[1]},${c[2]},${c[3] * 0.5})`);
+    g.addColorStop(0.75, `rgba(${c[0]},${c[1]},${c[2]},${c[3] * 0.15})`);
+    g.addColorStop(1, `rgba(${c[0]},${c[1]},${c[2]},0)`);
     cx.fillStyle = g;
     cx.fillRect(0, 0, SIZE, SIZE);
     nebulaSprites.push({
-      canvas: c,
-      size: Math.max(W, H) * d.r * 2.2,
+      canvas: cv,
+      size: Math.max(W, H) * d.r * 2.4,
       x: d.x, y: d.y, p: d.p
     });
   }
@@ -766,9 +1912,9 @@ function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
   W = window.innerWidth;
   H = window.innerHeight;
-  canvas.width  = Math.floor(W * DPR);
+  canvas.width = Math.floor(W * DPR);
   canvas.height = Math.floor(H * DPR);
-  canvas.style.width  = W + 'px';
+  canvas.style.width = W + 'px';
   canvas.style.height = H + 'px';
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   buildStars();
@@ -780,14 +1926,15 @@ function resize() {
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 200));
 
-/* ============================================================
-   6) AUDIO (Web Audio API, komplett synthetisiert)
-   ============================================================ */
+/* ================================================================
+   6) AUDIO
+   ================================================================ */
 const AudioSys = {
   ctx: null, master: null, ready: false, muted: false,
   thrustGain: null, thrustFilter: null,
   humOsc: null, humGain: null, humFilter: null,
-  warnOsc: null, warnGain: null
+  warnOsc: null, warnGain: null,
+  ambientOsc: null, ambientGain: null, ambientFilter: null
 };
 
 function initAudio() {
@@ -809,22 +1956,34 @@ function initAudio() {
 
   /* Schub-Rauschen */
   const src = ac.createBufferSource();
-  src.buffer = buf; src.loop = true;
+  src.buffer = buf;
+  src.loop = true;
   const tf = ac.createBiquadFilter();
-  tf.type = 'lowpass'; tf.frequency.value = 380; tf.Q.value = 0.9;
-  const tg = ac.createGain(); tg.gain.value = 0;
-  src.connect(tf); tf.connect(tg); tg.connect(AudioSys.master);
+  tf.type = 'lowpass';
+  tf.frequency.value = 380;
+  tf.Q.value = 0.9;
+  const tg = ac.createGain();
+  tg.gain.value = 0;
+  src.connect(tf);
+  tf.connect(tg);
+  tg.connect(AudioSys.master);
   src.start();
   AudioSys.thrustGain = tg;
   AudioSys.thrustFilter = tf;
 
   /* Skim-Summen */
   const hum = ac.createOscillator();
-  hum.type = 'sawtooth'; hum.frequency.value = 70;
+  hum.type = 'sawtooth';
+  hum.frequency.value = 70;
   const hf = ac.createBiquadFilter();
-  hf.type = 'bandpass'; hf.frequency.value = 160; hf.Q.value = 8;
-  const hg = ac.createGain(); hg.gain.value = 0;
-  hum.connect(hf); hf.connect(hg); hg.connect(AudioSys.master);
+  hf.type = 'bandpass';
+  hf.frequency.value = 160;
+  hf.Q.value = 8;
+  const hg = ac.createGain();
+  hg.gain.value = 0;
+  hum.connect(hf);
+  hf.connect(hg);
+  hg.connect(AudioSys.master);
   hum.start();
   AudioSys.humOsc = hum;
   AudioSys.humGain = hg;
@@ -832,12 +1991,32 @@ function initAudio() {
 
   /* Gezeiten-Warnung */
   const wo = ac.createOscillator();
-  wo.type = 'square'; wo.frequency.value = 52;
-  const wg = ac.createGain(); wg.gain.value = 0;
-  wo.connect(wg); wg.connect(AudioSys.master);
+  wo.type = 'square';
+  wo.frequency.value = 52;
+  const wg = ac.createGain();
+  wg.gain.value = 0;
+  wo.connect(wg);
+  wg.connect(AudioSys.master);
   wo.start();
   AudioSys.warnOsc = wo;
   AudioSys.warnGain = wg;
+
+  /* Ambient-Drone */
+  const ao = ac.createOscillator();
+  ao.type = 'sine';
+  ao.frequency.value = 55;
+  const af = ac.createBiquadFilter();
+  af.type = 'lowpass';
+  af.frequency.value = 200;
+  const ag = ac.createGain();
+  ag.gain.value = 0.04;
+  ao.connect(af);
+  af.connect(ag);
+  ag.connect(AudioSys.master);
+  ao.start();
+  AudioSys.ambientOsc = ao;
+  AudioSys.ambientGain = ag;
+  AudioSys.ambientFilter = af;
 
   AudioSys.ready = true;
 }
@@ -851,11 +2030,13 @@ function resumeAudio() {
 
 function setMuted(m) {
   AudioSys.muted = m;
-  Store.set('rs_muted', m ? '1' : '0');
+  SAVE.settings.muted = m;
+  saveGame();
   if (AudioSys.ready) {
     AudioSys.master.gain.setTargetAtTime(m ? 0 : 0.5, AudioSys.ctx.currentTime, 0.03);
   }
   el.soundBtn.textContent = m ? '🔇' : '🔊';
+  refreshToggleStates();
 }
 
 function silenceAudio() {
@@ -864,6 +2045,22 @@ function silenceAudio() {
   AudioSys.thrustGain.gain.setTargetAtTime(0, t, 0.05);
   AudioSys.humGain.gain.setTargetAtTime(0, t, 0.05);
   AudioSys.warnGain.gain.setTargetAtTime(0, t, 0.05);
+}
+
+function playClick() {
+  if (!AudioSys.ready || AudioSys.muted) return;
+  const ac = AudioSys.ctx, t = ac.currentTime;
+  const o = ac.createOscillator();
+  const g = ac.createGain();
+  o.type = 'square';
+  o.frequency.setValueAtTime(800, t);
+  o.frequency.exponentialRampToValueAtTime(400, t + 0.04);
+  g.gain.setValueAtTime(0.06, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+  o.connect(g);
+  g.connect(AudioSys.master);
+  o.start(t);
+  o.stop(t + 0.07);
 }
 
 function playPop(pitch) {
@@ -875,10 +2072,12 @@ function playPop(pitch) {
   o.frequency.setValueAtTime(pitch, t);
   o.frequency.exponentialRampToValueAtTime(pitch * 2.15, t + 0.085);
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.26, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.24, t + 0.012);
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
-  o.connect(g); g.connect(AudioSys.master);
-  o.start(t); o.stop(t + 0.3);
+  o.connect(g);
+  g.connect(AudioSys.master);
+  o.start(t);
+  o.stop(t + 0.3);
 }
 
 function playCrash() {
@@ -900,7 +2099,9 @@ function playCrash() {
   const g = ac.createGain();
   g.gain.setValueAtTime(0.55, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
-  src.connect(f); f.connect(g); g.connect(AudioSys.master);
+  src.connect(f);
+  f.connect(g);
+  g.connect(AudioSys.master);
   src.start(t);
 
   const o = ac.createOscillator();
@@ -910,8 +2111,10 @@ function playCrash() {
   o.frequency.exponentialRampToValueAtTime(24, t + 0.85);
   og.gain.setValueAtTime(0.5, t);
   og.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
-  o.connect(og); og.connect(AudioSys.master);
-  o.start(t); o.stop(t + 0.95);
+  o.connect(og);
+  og.connect(AudioSys.master);
+  o.start(t);
+  o.stop(t + 0.95);
 }
 
 function playOverdrive() {
@@ -924,48 +2127,158 @@ function playOverdrive() {
     o.frequency.setValueAtTime(f, t + i * 0.05);
     o.frequency.exponentialRampToValueAtTime(f * 1.5, t + 0.55 + i * 0.05);
     g.gain.setValueAtTime(0.0001, t + i * 0.05);
-    g.gain.exponentialRampToValueAtTime(0.15, t + 0.06 + i * 0.05);
+    g.gain.exponentialRampToValueAtTime(0.14, t + 0.06 + i * 0.05);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.75 + i * 0.05);
-    o.connect(g); g.connect(AudioSys.master);
-    o.start(t + i * 0.05); o.stop(t + 0.85 + i * 0.05);
+    o.connect(g);
+    g.connect(AudioSys.master);
+    o.start(t + i * 0.05);
+    o.stop(t + 0.85 + i * 0.05);
   });
 }
 
-/* ============================================================
-   7) PROGRESSION & LOCALSTORAGE
-   ============================================================ */
-const UPGRADES = [
-  { id: 'hull',     name: 'Verstärkte Hülle', desc: '+50% Gezeiten-Widerstand', req: 2000  },
-  { id: 'thruster', name: 'Ionen-Booster',    desc: '+25% Schub',              req: 6000  },
-  { id: 'magnet',   name: 'Magnetfeld',       desc: '+70% Sammelreichweite',   req: 14000 },
-  { id: 'skin1',    name: 'Skin: Plasma',     desc: 'Rote Sonde',              req: 26000 },
-  { id: 'skin2',    name: 'Skin: Void',       desc: 'Violette Sonde',          req: 52000 }
-];
-
-const Store = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
-  num(k, d) { const v = parseFloat(this.get(k, d)); return isFinite(v) ? v : d; },
-  list(k) { try { return JSON.parse(this.get(k, '[]')); } catch (e) { return []; } }
-};
-
-let highscore   = Store.num('rs_highscore', 0);
-let bestComboMx = Store.num('rs_bestcombo', 1);
-let unlocked    = Store.list('rs_unlocked');
-
-function hasUpgrade(id) { return unlocked.indexOf(id) !== -1; }
-function getThrustPower() { return CFG.BASE_THRUST * (hasUpgrade('thruster') ? 1.25 : 1); }
-function getMagnetRange() { return CFG.BASE_MAGNET * (hasUpgrade('magnet') ? 1.7 : 1); }
-function getTidalResist() { return hasUpgrade('hull') ? 0.6 : 1; }
-function getShipColor() {
-  if (hasUpgrade('skin2')) return '#c08cff';
-  if (hasUpgrade('skin1')) return '#ff7a6b';
-  return '#7fe3ff';
+function playPurchase() {
+  if (!AudioSys.ready || AudioSys.muted) return;
+  const ac = AudioSys.ctx, t = ac.currentTime;
+  [523, 659, 784, 1047].forEach((f, i) => {
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(f, t + i * 0.04);
+    g.gain.setValueAtTime(0.0001, t + i * 0.04);
+    g.gain.exponentialRampToValueAtTime(0.12, t + 0.05 + i * 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22 + i * 0.04);
+    o.connect(g);
+    g.connect(AudioSys.master);
+    o.start(t + i * 0.04);
+    o.stop(t + 0.28 + i * 0.04);
+  });
 }
 
-/* ============================================================
-   8) EINGABE
-   ============================================================ */
+function playAchievement() {
+  if (!AudioSys.ready || AudioSys.muted) return;
+  const ac = AudioSys.ctx, t = ac.currentTime;
+  [660, 880, 1100, 1320].forEach((f, i) => {
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f, t + i * 0.06);
+    g.gain.setValueAtTime(0.0001, t + i * 0.06);
+    g.gain.exponentialRampToValueAtTime(0.14, t + 0.07 + i * 0.06);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5 + i * 0.06);
+    o.connect(g);
+    g.connect(AudioSys.master);
+    o.start(t + i * 0.06);
+    o.stop(t + 0.55 + i * 0.06);
+  });
+}
+
+/* ================================================================
+   7) SPIELZUSTAND & WELT-SYSTEM
+   ================================================================ */
+const ship = {
+  x: 0, y: 0, vx: 0, vy: 0, angle: -Math.PI / 2,
+  trail: [],
+  thrustDirX: 0, thrustDirY: 0, thrustMag: 0,
+  thrusting: false,
+  shieldActive: false,
+  boostActive: false,
+  magnetSurgeTimer: 0
+};
+
+const G = {
+  phase: 'menu',        // 'menu' | 'playing' | 'paused' | 'gameover'
+  mode: 'kbm',
+  time: 0,
+  score: 0,
+  combo: 0,
+  comboTimer: 0,
+  comboPulse: 0,
+  overdrive: 0,
+  overdriveTimer: 0,
+  tidal: 0,
+  fuel: 100,
+  skims: 0,
+  maxSpeed: 0,
+  maxCombo: 0,
+  coresCollected: 0,
+  skimStrength: 0,
+  skimActive: false,
+  skimBody: null,
+  skimTick: 0,
+  wasSkimming: false,
+  coreSpawnTimer: 0,
+  ambientTimer: 0,
+  exhaustTimer: 0,
+  skimParticleTimer: 0,
+  deathReason: '',
+  runCredits: 0,
+  cometTimer: 0,
+  timeScale: 1,
+  crashTimer: 0
+};
+
+const cores = [];
+const particles = [];
+const comets = [];
+
+let currentWorld = null;
+let currentBodies = [];
+let worldTime = 0;
+
+/* Kamera */
+const cam = { x: 0, y: 0, zoom: 0.7, targetZoom: 0.7 };
+let shake = 0;
+let hitStop = 0;
+let zoomPunch = 0;
+
+/* ================================================================
+   8) WELT-LADEN
+   ================================================================ */
+function getWorldById(id) {
+  for (const w of WORLDS) if (w.id === id) return w;
+  return WORLDS[0];
+}
+
+function getCurrentWorld() {
+  return currentWorld || getWorldById(SAVE.selectedWorld || 'aurelia');
+}
+
+function loadWorld(worldId) {
+  const w = getWorldById(worldId);
+  currentWorld = w;
+  currentBodies = [];
+
+  for (const bd of w.bodies) {
+    const b = Object.assign({}, bd);
+    b.skimGlow = 0;
+    b.hitFlash = 0;
+    b.rotation = Math.random() * TAU;
+    b.rotSpeed = b.kind === 'hole' || b.kind === 'smbh' ? 0 : (0.02 + Math.random() * 0.05) * (Math.random() < 0.5 ? -1 : 1);
+    b.pulsePhase = Math.random() * TAU;
+    b.detail = null;
+
+    if (b.kind === 'planet' || b.kind === 'moon' || b.kind === 'gas') {
+      const rng = mulberry32(b.seed || 1);
+      b.detail = [];
+      const n = 10 + Math.floor(rng() * 10);
+      for (let i = 0; i < n; i++) {
+        b.detail.push({
+          a: rng() * TAU,
+          d: rng() * 0.85,
+          r: 0.05 + rng() * 0.13,
+          al: 0.06 + rng() * 0.12
+        });
+      }
+    }
+    currentBodies.push(b);
+  }
+
+  buildNebulaSprites();
+}
+
+/* ================================================================
+   9) EINGABE
+   ================================================================ */
 const input = {
   mode: 'kbm',
   keys: Object.create(null),
@@ -985,54 +2298,67 @@ function screenToWorld(sx, sy) {
 function resetInput() {
   joyPointerId = -1;
   input.joy.active = false;
-  input.joy.dx = 0; input.joy.dy = 0;
+  input.joy.dx = 0;
+  input.joy.dy = 0;
   input.mouse.down = false;
   input.mouse.brake = false;
   for (const k in input.keys) input.keys[k] = false;
 }
 
-/* Schubrichtung abhängig vom Modus */
 function getThrustDir() {
   let x = 0, y = 0, mag = 0;
 
   if (input.mode === 'touch') {
     if (input.joy.active) {
-      const dx = input.joy.dx, dy = input.joy.dy;
+      const dx = input.joy.dx;
+      const dy = input.joy.dy;
       const d = Math.hypot(dx, dy);
       const dead = 10;
       if (d > dead) {
         const m = Math.min(1, (d - dead) / 55);
-        x = dx / d; y = dy / d; mag = m;
+        x = dx / d;
+        y = dy / d;
+        mag = m;
       }
     }
   } else {
     const brake = input.keys['ShiftLeft'] || input.keys['ShiftRight'] || input.mouse.brake;
     if (brake) {
       const sp = Math.hypot(ship.vx, ship.vy);
-      if (sp > 5) { x = -ship.vx / sp; y = -ship.vy / sp; mag = 1; }
+      if (sp > 5) {
+        x = -ship.vx / sp;
+        y = -ship.vy / sp;
+        mag = 1;
+      }
     } else {
       let kx = 0, ky = 0;
-      if (input.keys['KeyW'] || input.keys['ArrowUp'])    ky -= 1;
-      if (input.keys['KeyS'] || input.keys['ArrowDown'])  ky += 1;
-      if (input.keys['KeyA'] || input.keys['ArrowLeft'])  kx -= 1;
+      if (input.keys['KeyW'] || input.keys['ArrowUp']) ky -= 1;
+      if (input.keys['KeyS'] || input.keys['ArrowDown']) ky += 1;
+      if (input.keys['KeyA'] || input.keys['ArrowLeft']) kx -= 1;
       if (input.keys['KeyD'] || input.keys['ArrowRight']) kx += 1;
       if (kx !== 0 || ky !== 0) {
         const d = Math.hypot(kx, ky);
-        x = kx / d; y = ky / d; mag = 1;
+        x = kx / d;
+        y = ky / d;
+        mag = 1;
       } else if (input.mouse.down) {
         const w = screenToWorld(input.mouse.x, input.mouse.y);
-        const dx = w.x - ship.x, dy = w.y - ship.y;
+        const dx = w.x - ship.x;
+        const dy = w.y - ship.y;
         const d = Math.hypot(dx, dy);
-        if (d > 8) { x = dx / d; y = dy / d; mag = 1; }
+        if (d > 8) {
+          x = dx / d;
+          y = dy / d;
+          mag = 1;
+        }
       }
     }
   }
   return { x, y, mag };
 }
 
-/* --- Pointer-Handler --- */
 canvas.addEventListener('pointerdown', (e) => {
-  if (state.phase !== 'playing') return;
+  if (G.phase !== 'playing') return;
   e.preventDefault();
   resumeAudio();
 
@@ -1086,54 +2412,112 @@ canvas.addEventListener('pointerup', pointerRelease);
 canvas.addEventListener('pointercancel', pointerRelease);
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-/* --- Keyboard --- */
+/* Zoom per Mausrad */
+canvas.addEventListener('wheel', (e) => {
+  if (G.phase !== 'playing') return;
+  e.preventDefault();
+  cam.zoomPunch = clamp((cam.zoomPunch || 0) + (e.deltaY > 0 ? -0.08 : 0.08), -0.3, 0.3);
+}, { passive: false });
+
+/* Keyboard */
 window.addEventListener('keydown', (e) => {
   input.keys[e.code] = true;
   resumeAudio();
 
   if (e.code === 'Space') {
     e.preventDefault();
-    if (state.phase === 'gameover') startRun();
-    else if (state.phase === 'menu') { if (state.mode) startRun(); }
+    if (G.phase === 'gameover') startRun();
+    else if (G.phase === 'menu') {
+      if (SAVE.settings.mode) startRun();
+    }
   }
   if (e.code === 'Enter') {
-    if (state.phase === 'menu' && state.mode) startRun();
+    if (G.phase === 'menu') startRun();
   }
   if (e.code === 'KeyR') {
-    if (state.phase === 'gameover' || state.phase === 'paused') startRun();
+    if (G.phase === 'gameover' || G.phase === 'paused') startRun();
   }
-  if (e.code === 'KeyM') { e.preventDefault(); setMuted(!AudioSys.muted); }
+  if (e.code === 'KeyM') {
+    e.preventDefault();
+    setMuted(!AudioSys.muted);
+  }
   if (e.code === 'KeyP' || e.code === 'Escape') {
     e.preventDefault();
-    if (state.phase === 'playing') pauseGame();
-    else if (state.phase === 'paused') resumeGame();
+    if (G.phase === 'playing') pauseGame();
+    else if (G.phase === 'paused') resumeGame();
+    else if (G.phase === 'gameover') showScreen('menu');
+  }
+  if (e.code === 'KeyB') {
+    if (G.phase === 'playing') {
+      /* Schnellzugriff: Notfall-Tank */
+    }
   }
 });
 window.addEventListener('keyup', (e) => { input.keys[e.code] = false; });
 
-/* Auto-Pause bei Fokusverlust */
-window.addEventListener('blur', () => { if (state.phase === 'playing') pauseGame(); });
+window.addEventListener('blur', () => { if (G.phase === 'playing') pauseGame(); });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && state.phase === 'playing') pauseGame();
+  if (document.hidden && G.phase === 'playing') pauseGame();
 });
 
-/* ============================================================
-   9) PHYSIK
-   ============================================================ */
+/* ================================================================
+   10) UPGRADE-EFFEKTE
+   ================================================================ */
+function upgradeLevel(id) {
+  return SAVE.upgrades[id] || 0;
+}
+
+function getThrustPower() {
+  return CFG.BASE_THRUST * (1 + upgradeLevel('thruster') * 0.20);
+}
+
+function getMagnetRange() {
+  const base = CFG.BASE_MAGNET * (1 + upgradeLevel('magnet') * 0.25);
+  return ship.magnetSurgeTimer > 0 ? base * 2 : base;
+}
+
+function getTidalResist() {
+  return 1 / (1 + upgradeLevel('hull') * 0.15);
+}
+
+function getOverdriveTime() {
+  return CFG.BASE_OVERDRIVE_TIME + upgradeLevel('overdrive') * 1.5;
+}
+
+function getComboTimeout() {
+  return CFG.BASE_COMBO_TIMEOUT + upgradeLevel('combo') * 0.6;
+}
+
+function getFuelMax() {
+  return CFG.FUEL_MAX * (1 + upgradeLevel('fuel') * 0.25);
+}
+
+function getShipSkin() {
+  for (const s of SKINS) if (s.id === SAVE.selectedSkin) return s;
+  return SKINS[0];
+}
+
+/* ================================================================
+   11) PHYSIK
+   ================================================================ */
 function accelAt(x, y) {
   let ax = 0, ay = 0;
-  for (let i = 0; i < bodies.length; i++) {
-    const b = bodies[i];
-    const dx = b.x - x, dy = b.y - y;
+  for (let i = 0; i < currentBodies.length; i++) {
+    const b = currentBodies[i];
+    const dx = b.x - x;
+    const dy = b.y - y;
     const r2 = dx * dx + dy * dy + CFG.SOFTENING;
     const inv = b.mu / (r2 * Math.sqrt(r2));
     ax += dx * inv;
     ay += dy * inv;
   }
+
+  /* Weiche Arena-Grenze */
+  const worldR = currentWorld.worldR;
   const d = Math.hypot(x, y);
-  if (d > CFG.WORLD_R) {
-    const over = d - CFG.WORLD_R;
-    const pull = Math.min(over * 1.4, 1100);
+  if (d > worldR) {
+    const over = d - worldR;
+    const pull = Math.min(over * 1.5, 1400);
     ax -= (x / d) * pull;
     ay -= (y / d) * pull;
   }
@@ -1146,24 +2530,44 @@ function stepPhysics(dt) {
   const ty = ship.thrustDirY * ship.thrustMag * power;
 
   let [ax0, ay0] = accelAt(ship.x, ship.y);
-  ax0 += tx; ay0 += ty;
+  ax0 += tx;
+  ay0 += ty;
 
   ship.x += ship.vx * dt + 0.5 * ax0 * dt * dt;
   ship.y += ship.vy * dt + 0.5 * ay0 * dt * dt;
 
   let [ax1, ay1] = accelAt(ship.x, ship.y);
-  ax1 += tx; ay1 += ty;
+  ax1 += tx;
+  ay1 += ty;
 
   ship.vx += 0.5 * (ax0 + ax1) * dt;
   ship.vy += 0.5 * (ay0 + ay1) * dt;
 
-  for (let i = 0; i < bodies.length; i++) {
-    const b = bodies[i];
-    const dx = ship.x - b.x, dy = ship.y - b.y;
+  /* Kollisionen & Zonen */
+  for (let i = 0; i < currentBodies.length; i++) {
+    const b = currentBodies[i];
+    const dx = ship.x - b.x;
+    const dy = ship.y - b.y;
     const r = Math.hypot(dx, dy);
 
     if (r < b.radius) {
       b.hitFlash = 1;
+      if (ship.shieldActive) {
+        ship.shieldActive = false;
+        /* Zurückstoßen */
+        const nx = dx / (r || 1);
+        const ny = dy / (r || 1);
+        ship.vx = nx * 400;
+        ship.vy = ny * 400;
+        ship.x = b.x + nx * (b.radius + 20);
+        ship.y = b.y + ny * (b.radius + 20);
+        shake = Math.min(shake + 10, 16);
+        playPop(220);
+        pushText(ship.x, ship.y - 30, 'SCHILD!', '#7fe3ff', 28);
+        burst(ship.x, ship.y, 24, '#7fe3ff', 300);
+        ringFx(ship.x, ship.y, '#7fe3ff');
+        return;
+      }
       gameOver('Hülle zerrissen — Oberflächenkontakt');
       return;
     }
@@ -1171,32 +2575,32 @@ function stepPhysics(dt) {
     if (r < b.roche) {
       const t = (b.roche - r) / b.roche;
       const rate = (0.35 + 5.0 * t * t) * getTidalResist();
-      if (state.overdriveTimer <= 0) state.tidal += rate * dt;
+      if (G.overdriveTimer <= 0) G.tidal += rate * dt;
 
       const deepProx = clamp(1 - t * 0.6, 0, 1);
-      state.skimStrength = Math.max(state.skimStrength, deepProx * 1.35);
-      state.skimActive = true;
-      state.skimBody = b;
+      G.skimStrength = Math.max(G.skimStrength, deepProx * 1.35);
+      G.skimActive = true;
+      G.skimBody = b;
 
-      if (state.tidal >= 1) {
+      if (G.tidal >= 1) {
         gameOver('Gezeitenkräfte — Hülle zerrissen');
         return;
       }
     } else if (r < b.roche * CFG.SKIM_OUTER) {
       const span = b.roche * (CFG.SKIM_OUTER - 1);
       const prox = clamp(1 - (r - b.roche) / span, 0, 1);
-      state.skimStrength = Math.max(state.skimStrength, prox);
-      state.skimActive = true;
-      state.skimBody = b;
+      G.skimStrength = Math.max(G.skimStrength, prox);
+      G.skimActive = true;
+      G.skimBody = b;
     }
   }
 }
 
-/* ============================================================
-   10) GAMEPLAY-LOGIK
-   ============================================================ */
+/* ================================================================
+   12) GAMEPLAY-LOGIK
+   ================================================================ */
 function getMult() {
-  return TIERS[Math.min(state.combo, TIERS.length - 1)];
+  return TIERS[Math.min(G.combo, TIERS.length - 1)];
 }
 
 function spawnCore(body, minR, maxR) {
@@ -1214,42 +2618,69 @@ function spawnCore(body, minR, maxR) {
 }
 
 function updateCoreSpawn(dt) {
-  state.ambientTimer -= dt;
-  if (state.ambientTimer <= 0) {
-    state.ambientTimer = 1.3;
-    if (cores.length < 14) {
-      const b = bodies[(Math.random() * bodies.length) | 0];
-      spawnCore(b, b.roche * 1.02, b.roche * 1.45);
+  G.ambientTimer -= dt;
+  if (G.ambientTimer <= 0) {
+    G.ambientTimer = 1.3;
+    if (cores.length < 16) {
+      const b = currentBodies[(Math.random() * currentBodies.length) | 0];
+      if (b) spawnCore(b, b.roche * 1.02, b.roche * 1.45);
     }
   }
-  if (state.skimActive) {
-    state.coreSpawnTimer -= dt;
-    if (state.coreSpawnTimer <= 0) {
-      state.coreSpawnTimer = 0.72;
-      if (state.skimBody && cores.length < 20) {
-        const b = state.skimBody;
+  if (G.skimActive) {
+    G.coreSpawnTimer -= dt;
+    if (G.coreSpawnTimer <= 0) {
+      G.coreSpawnTimer = 0.72;
+      if (G.skimBody && cores.length < 22) {
+        const b = G.skimBody;
         spawnCore(b, b.roche * 1.02, b.roche * 1.35);
       }
     }
   } else {
-    state.coreSpawnTimer = 0;
+    G.coreSpawnTimer = 0;
+  }
+
+  /* Kometen spawnen */
+  G.cometTimer -= dt;
+  if (G.cometTimer <= 0) {
+    G.cometTimer = rand(12, 22);
+    if (comets.length < 3) {
+      const worldR = currentWorld.worldR;
+      const a = Math.random() * TAU;
+      const r = worldR * rand(1.05, 1.3);
+      const x = Math.cos(a) * r;
+      const y = Math.sin(a) * r;
+      const toCenter = Math.atan2(-y, -x) + rand(-0.4, 0.4);
+      const speed = rand(180, 320);
+      comets.push({
+        x, y,
+        vx: Math.cos(toCenter) * speed,
+        vy: Math.sin(toCenter) * speed,
+        life: 30,
+        maxLife: 30,
+        radius: 6,
+        trail: []
+      });
+    }
   }
 }
 
 function updateCores(dt) {
-  const magnet = getMagnetRange() * (state.overdriveTimer > 0 ? 1.8 : 1);
+  const magnet = getMagnetRange() * (G.overdriveTimer > 0 ? 1.8 : 1);
   const collect = CFG.BASE_COLLECT;
 
   for (let i = cores.length - 1; i >= 0; i--) {
     const c = cores[i];
     c.life -= dt;
-    if (c.life <= 0) { cores.splice(i, 1); continue; }
+    if (c.life <= 0) {
+      cores.splice(i, 1);
+      continue;
+    }
 
     const dx = ship.x - c.x;
     const dy = ship.y - c.y;
     const d = Math.hypot(dx, dy) || 1;
 
-    if (d < magnet && state.phase === 'playing') {
+    if (d < magnet && G.phase === 'playing') {
       const f = 1250 * (1 - d / magnet);
       c.vx += (dx / d) * f * dt;
       c.vy += (dy / d) * f * dt;
@@ -1262,52 +2693,88 @@ function updateCores(dt) {
     c.x += c.vx * dt;
     c.y += c.vy * dt;
 
-    if (d < collect && state.phase === 'playing') {
+    if (d < collect && G.phase === 'playing') {
       collectCore(c);
       cores.splice(i, 1);
     }
   }
+
+  /* Kometen */
+  for (let i = comets.length - 1; i >= 0; i--) {
+    const cm = comets[i];
+    cm.life -= dt;
+    cm.x += cm.vx * dt;
+    cm.y += cm.vy * dt;
+    if (cm.trail.length === 0 ||
+        dist2(cm.trail[cm.trail.length - 1].x, cm.trail[cm.trail.length - 1].y, cm.x, cm.y) > 60) {
+      cm.trail.push({ x: cm.x, y: cm.y });
+      if (cm.trail.length > 20) cm.trail.shift();
+    }
+    /* Kometen können aufgesammelt werden */
+    if (G.phase === 'playing') {
+      const d = Math.hypot(ship.x - cm.x, ship.y - cm.y);
+      if (d < 40) {
+        G.score += 800 * getMult() * (G.overdriveTimer > 0 ? 2 : 1);
+        G.combo++;
+        G.comboTimer = getComboTimeout();
+        G.comboPulse = 1;
+        playPop(900);
+        burst(cm.x, cm.y, 40, '#ffd166', 400);
+        ringFx(cm.x, cm.y, '#ffd166');
+        pushText(cm.x, cm.y - 20, 'KOMET!', '#ffd166', 28);
+        G.overdrive = Math.min(CFG.OVERDRIVE_MAX, G.overdrive + 30);
+        if (G.overdrive >= CFG.OVERDRIVE_MAX && G.overdriveTimer <= 0) activateOverdrive();
+        comets.splice(i, 1);
+        continue;
+      }
+    }
+    if (cm.life <= 0) comets.splice(i, 1);
+  }
 }
 
 function collectCore(c) {
-  state.coresCollected++;
-  state.combo++;
-  state.comboTimer = CFG.COMBO_TIMEOUT;
-  state.comboPulse = 1;
+  G.coresCollected++;
+  G.combo++;
+  G.comboTimer = getComboTimeout();
+  G.comboPulse = 1;
 
-  const mult = getMult() * (state.overdriveTimer > 0 ? 2 : 1);
+  const mult = getMult() * (G.overdriveTimer > 0 ? 2 : 1);
   const pts = Math.round(140 * mult);
-  state.score += pts;
+  G.score += pts;
 
-  state.overdrive = Math.min(CFG.OVERDRIVE_MAX, state.overdrive + 5);
-  if (state.overdrive >= CFG.OVERDRIVE_MAX && state.overdriveTimer <= 0) {
+  G.overdrive = Math.min(CFG.OVERDRIVE_MAX, G.overdrive + 5);
+  if (G.overdrive >= CFG.OVERDRIVE_MAX && G.overdriveTimer <= 0) {
     activateOverdrive();
   }
 
+  /* Treibstoff auffüllen */
+  G.fuel = Math.min(getFuelMax(), G.fuel + CFG.FUEL_CORE_GAIN);
+
   hitStop = 0.028;
   shake = Math.min(shake + 3.5, 12);
-  playPop(340 + Math.min(state.combo, 22) * 42);
+  playPop(340 + Math.min(G.combo, 22) * 42);
   burst(c.x, c.y, 14, '#7fe3ff', 190);
   burst(c.x, c.y, 7, '#ffd166', 260);
   ringFx(c.x, c.y, '#7fe3ff');
   pushText(c.x, c.y - 18, '+' + pts, '#7fe3ff', 26);
-  if (state.combo > 1) pushText(c.x, c.y + 16, '×' + getMult(), '#ffd166', 22);
+  if (G.combo > 1) pushText(c.x, c.y + 16, '×' + getMult(), '#ffd166', 22);
 }
 
 function activateOverdrive() {
-  state.overdrive = 0;
-  state.overdriveTimer = CFG.OVERDRIVE_TIME;
+  G.overdrive = 0;
+  G.overdriveTimer = getOverdriveTime();
   playOverdrive();
   shake = Math.min(shake + 8, 16);
+  zoomPunch = 0.18;
   pushText(ship.x, ship.y - 42, 'OVERDRIVE!', '#fff08a', 34);
   burst(ship.x, ship.y, 34, '#ffd166', 340);
   ringFx(ship.x, ship.y, '#ffd166');
   updateHUD();
 }
 
-/* ============================================================
-   11) PARTIKEL
-   ============================================================ */
+/* ================================================================
+   13) PARTIKEL
+   ================================================================ */
 function burst(x, y, count, color, speed) {
   for (let i = 0; i < count; i++) {
     const a = Math.random() * TAU;
@@ -1345,7 +2812,10 @@ function updateParticles(dt) {
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
     p.life -= dt;
-    if (p.life <= 0) { particles.splice(i, 1); continue; }
+    if (p.life <= 0) {
+      particles.splice(i, 1);
+      continue;
+    }
 
     if (p.type === 'ring') {
       p.r += p.vr * dt;
@@ -1360,105 +2830,130 @@ function updateParticles(dt) {
   }
 }
 
-/* ============================================================
-   12) PHASEN-STEUERUNG
-   ============================================================ */
+/* ================================================================
+   14) SPIEL-STEUERUNG
+   ================================================================ */
 function resetGameState() {
-  ship.x = 0; ship.y = 0;
-  ship.vx = 60; ship.vy = -30;
+  ship.x = currentWorld.startX;
+  ship.y = currentWorld.startY;
+  ship.vx = currentWorld.startVX;
+  ship.vy = currentWorld.startVY;
   ship.angle = -Math.PI / 2;
   ship.trail.length = 0;
-  ship.thrustDirX = 0; ship.thrustDirY = 0; ship.thrustMag = 0;
+  ship.thrustDirX = 0;
+  ship.thrustDirY = 0;
+  ship.thrustMag = 0;
   ship.thrusting = false;
+  ship.shieldActive = !!SAVE.consumables.shield;
+  ship.boostActive = !!SAVE.consumables.boost;
+  ship.magnetSurgeTimer = SAVE.consumables.magnetSurge ? 15 : 0;
 
-  state.time = 0;
-  state.score = 0;
-  state.combo = 0;
-  state.comboTimer = 0;
-  state.comboPulse = 0;
-  state.overdrive = 0;
-  state.overdriveTimer = 0;
-  state.tidal = 0;
-  state.skims = 0;
-  state.maxSpeed = 0;
-  state.maxCombo = 0;
-  state.coresCollected = 0;
-  state.skimStrength = 0;
-  state.skimActive = false;
-  state.skimBody = null;
-  state.skimTick = 0;
-  state.wasSkimming = false;
-  state.coreSpawnTimer = 0;
-  state.ambientTimer = 0;
-  state.exhaustTimer = 0;
-  state.skimParticleTimer = 0;
-  state.deathReason = '';
+  if (ship.boostActive) {
+    ship.vx *= 2.2;
+    ship.vy *= 2.2;
+  }
+
+  G.time = 0;
+  G.score = 0;
+  G.combo = 0;
+  G.comboTimer = 0;
+  G.comboPulse = 0;
+  G.overdrive = 0;
+  G.overdriveTimer = 0;
+  G.tidal = 0;
+  G.fuel = SAVE.consumables.fuelCell ? getFuelMax() : getFuelMax();
+  G.skims = 0;
+  G.maxSpeed = 0;
+  G.maxCombo = 0;
+  G.coresCollected = 0;
+  G.skimStrength = 0;
+  G.skimActive = false;
+  G.skimBody = null;
+  G.skimTick = 0;
+  G.wasSkimming = false;
+  G.coreSpawnTimer = 0;
+  G.ambientTimer = 0;
+  G.exhaustTimer = 0;
+  G.skimParticleTimer = 0;
+  G.deathReason = '';
+  G.runCredits = 0;
+  G.cometTimer = 8;
+  G.timeScale = 1;
+  G.crashTimer = 0;
 
   cores.length = 0;
   particles.length = 0;
+  comets.length = 0;
   shake = 0;
   hitStop = 0;
+  zoomPunch = 0;
 
-  for (const b of bodies) { b.skimGlow = 0; b.hitFlash = 0; }
+  for (const b of currentBodies) {
+    b.skimGlow = 0;
+    b.hitFlash = 0;
+  }
 
   cam.x = ship.x;
   cam.y = ship.y;
   cam.zoom = baseZoom();
   cam.targetZoom = baseZoom();
+
+  /* Verbrauchsgüter aufbrauchen */
+  for (const key in SAVE.consumables) {
+    if (SAVE.consumables[key]) {
+      SAVE.consumables[key] = false;
+    }
+  }
+  saveGame();
 }
 
 function startRun() {
+  loadWorld(SAVE.selectedWorld);
   resetInput();
   resetGameState();
-  state.phase = 'playing';
-  el.menu.classList.add('hidden');
-  el.pauseScreen.classList.add('hidden');
-  el.overScreen.classList.add('hidden');
+
+  G.phase = 'playing';
+  hideAllScreens();
   el.hud.classList.remove('hidden');
+
   lastTime = performance.now();
   showHint();
   resumeAudio();
   updateHUD();
-}
 
-function toMenu() {
-  state.phase = 'menu';
-  el.menu.classList.remove('hidden');
-  el.pauseScreen.classList.add('hidden');
-  el.overScreen.classList.add('hidden');
-  el.hud.classList.add('hidden');
-  cores.length = 0;
-  particles.length = 0;
-  resetInput();
-  silenceAudio();
-  for (const b of bodies) { b.skimGlow = 0; b.hitFlash = 0; }
-  el.menuHigh.textContent = highscore.toLocaleString('de-DE');
-  el.menuCombo.textContent = '×' + bestComboMx;
+  el.worldTag.textContent = currentWorld.name;
+
+  SAVE.stats.totalRuns++;
+  saveGame();
+
+  checkAchievements();
 }
 
 function pauseGame() {
-  if (state.phase !== 'playing') return;
-  state.phase = 'paused';
+  if (G.phase !== 'playing') return;
+  G.phase = 'paused';
   el.pauseScreen.classList.remove('hidden');
   resetInput();
   silenceAudio();
 }
 
 function resumeGame() {
-  if (state.phase !== 'paused') return;
-  state.phase = 'playing';
+  if (G.phase !== 'paused') return;
+  G.phase = 'playing';
   el.pauseScreen.classList.add('hidden');
   lastTime = performance.now();
   resumeAudio();
 }
 
 function gameOver(reason) {
-  if (state.phase !== 'playing') return;
-  state.phase = 'gameover';
-  state.deathReason = reason;
+  if (G.phase !== 'playing') return;
+  G.phase = 'gameover';
+  G.deathReason = reason;
+  G.crashTimer = 0.7;
+  G.timeScale = 0.3;
 
   playCrash();
-  shake = 26;
+  shake = 28;
   hitStop = 0.09;
   silenceAudio();
 
@@ -1467,95 +2962,112 @@ function gameOver(reason) {
   burst(ship.x, ship.y, 20, '#ff4d6d', 520);
   ringFx(ship.x, ship.y, '#ff8a5c');
 
-  const score = Math.floor(state.score);
-  const isNewHigh = score > highscore;
+  /* Credits berechnen */
+  const worldMult = currentWorld.scoreMult;
+  const creditsEarned = Math.floor(
+    (G.score / 10 + G.skims * 3 + G.maxCombo * 8) * worldMult
+  );
+  G.runCredits = creditsEarned;
+  SAVE.credits += creditsEarned;
+
+  /* Highscore */
+  const score = Math.floor(G.score);
+  const isNewHigh = score > SAVE.highscore;
   if (isNewHigh) {
-    highscore = score;
-    Store.set('rs_highscore', highscore);
-  }
-  if (state.maxCombo > bestComboMx) {
-    bestComboMx = state.maxCombo;
-    Store.set('rs_bestcombo', bestComboMx);
+    SAVE.highscore = score;
   }
 
-  const newOnes = [];
-  for (const u of UPGRADES) {
-    if (highscore >= u.req && !hasUpgrade(u.id)) {
-      unlocked.push(u.id);
-      newOnes.push(u);
+  if (G.maxCombo > SAVE.bestCombo) {
+    SAVE.bestCombo = G.maxCombo;
+  }
+
+  /* Stats */
+  SAVE.stats.totalSkims += G.skims;
+  SAVE.stats.totalCores += G.coresCollected;
+  SAVE.stats.totalScore += score;
+  SAVE.stats.totalDeaths++;
+  if (score > SAVE.stats.bestScore) {
+    SAVE.stats.bestScore = score;
+    SAVE.stats.bestWorld = currentWorld.id;
+  }
+
+  /* Worlds freischalten */
+  const newWorlds = [];
+  for (const w of WORLDS) {
+    if (w.unlockType === 'score' && SAVE.highscore >= w.unlockReq && !SAVE.worlds.includes(w.id)) {
+      SAVE.worlds.push(w.id);
+      newWorlds.push(w);
     }
   }
-  Store.set('rs_unlocked', JSON.stringify(unlocked));
 
-  showGameOver(score, isNewHigh, newOnes);
+  /* Achievements prüfen */
+  const newAchievements = checkAchievements();
+
+  saveGame(true);
+
+  /* UI */
+  showGameOver(score, isNewHigh, newWorlds, newAchievements, creditsEarned);
   resetInput();
 }
 
-/* ============================================================
-   13) GAME-OVER-UI
-   ============================================================ */
-function showGameOver(score, isNewHigh, newOnes) {
-  el.deathReason.textContent = state.deathReason;
-  el.finalScore.textContent = score.toLocaleString('de-DE');
-  el.finalCombo.textContent = '×' + state.maxCombo;
-  el.finalSkims.textContent = state.skims;
-  el.finalSpeed.textContent = Math.round(state.maxSpeed);
-  el.finalHigh.textContent  = highscore.toLocaleString('de-DE');
-
-  let html = '';
-  if (isNewHigh) {
-    html += '<div style="color:#ffd166;letter-spacing:.2em;margin-bottom:6px">★ NEUER HIGHSCORE ★</div>';
-  }
-  if (newOnes.length) {
-    html += '<div style="color:#7fd6a0;letter-spacing:.18em;margin-bottom:5px">FREIGESCHALTET</div>';
-    for (const u of newOnes) html += `<span class="badge">${u.name}</span>`;
-  } else {
-    const owned = UPGRADES.filter(u => hasUpgrade(u.id));
-    if (owned.length) {
-      html += '<div style="color:#4f7a94;letter-spacing:.16em">AKTIVE UPGRADES</div>';
-      for (const u of owned) html += `<span class="badge" style="opacity:.65">${u.name}</span>`;
-    } else {
-      html += '<div style="color:#3f6480;letter-spacing:.14em">Sammle Score für Upgrades</div>';
+function checkAchievements() {
+  const newOnes = [];
+  for (const a of ACHIEVEMENTS) {
+    if (SAVE.achievements.includes(a.id)) continue;
+    if (a.check(SAVE.stats)) {
+      SAVE.achievements.push(a.id);
+      SAVE.credits += a.reward;
+      newOnes.push(a);
     }
   }
-  el.unlockList.innerHTML = html;
-  el.overScreen.classList.remove('hidden');
+  if (newOnes.length) {
+    saveGame();
+    playAchievement();
+    for (const a of newOnes) {
+      toast(`🏆 ${a.name} (+${a.reward} CR`);
+    }
+  }
+  return newOnes;
 }
 
-/* ============================================================
-   14) HUD-AKTUALISIERUNG
-   ============================================================ */
+/* ================================================================
+   15) HUD-AKTUALISIERUNG
+   ================================================================ */
 function updateHUD() {
-  el.score.textContent = Math.floor(state.score).toLocaleString('de-DE');
+  el.score.textContent = Math.floor(G.score).toLocaleString('de-DE');
 
   const mult = getMult();
   el.combo.textContent = '×' + mult;
   const comboColor = mult >= 45 ? '#ff6b6b'
-                   : mult >= 17 ? '#ff9f43'
-                   : mult >= 8  ? '#ffd166'
-                   : '#9fd6ff';
+    : mult >= 17 ? '#ff9f43'
+      : mult >= 8 ? '#ffd166'
+        : '#9fd6ff';
   el.combo.style.color = comboColor;
   el.combo.style.textShadow = `0 0 ${10 + Math.min(mult, 60) * 0.5}px ${hexToRgba(comboColor, 0.8)}`;
-  el.combo.style.transform = `scale(${1 + state.comboPulse * 0.35})`;
+  el.combo.style.transform = `scale(${1 + G.comboPulse * 0.35})`;
 
-  const ct = clamp(state.comboTimer / CFG.COMBO_TIMEOUT, 0, 1);
+  const ct = clamp(G.comboTimer / getComboTimeout(), 0, 1);
   el.comboFill.style.width = (ct * 100) + '%';
   el.comboFill.style.background = ct < 0.3 ? '#ff5a3c' : '#ffd166';
 
   const speed = Math.hypot(ship.vx, ship.vy);
   el.speed.textContent = Math.round(speed);
 
-  if (state.overdriveTimer > 0) {
+  if (G.overdriveTimer > 0) {
     el.odLabel.textContent = 'OVERDRIVE AKTIV';
     el.od.classList.add('active');
-    el.od.style.width = (state.overdriveTimer / CFG.OVERDRIVE_TIME * 100) + '%';
+    el.od.style.width = (G.overdriveTimer / getOverdriveTime() * 100) + '%';
   } else {
     el.odLabel.textContent = 'OVERDRIVE';
     el.od.classList.remove('active');
-    el.od.style.width = (state.overdrive / CFG.OVERDRIVE_MAX * 100) + '%';
+    el.od.style.width = (G.overdrive / CFG.OVERDRIVE_MAX * 100) + '%';
   }
 
-  el.tidal.style.width = (clamp(state.tidal, 0, 1) * 100) + '%';
+  const fuelPct = G.fuel / getFuelMax();
+  el.fuel.style.width = (fuelPct * 100) + '%';
+  el.fuel.classList.toggle('low', fuelPct < 0.25);
+
+  el.tidal.style.width = (clamp(G.tidal, 0, 1) * 100) + '%';
 }
 
 let hintTimeout = 0;
@@ -1566,18 +3078,18 @@ function showHint() {
   el.hint.textContent = text;
   el.hint.classList.remove('fade');
   clearTimeout(hintTimeout);
-  hintTimeout = setTimeout(() => el.hint.classList.add('fade'), 7500);
+  hintTimeout = setTimeout(() => el.hint.classList.add('fade'), 8000);
 }
 
-/* ============================================================
-   15) UPDATE-LOOP
-   ============================================================ */
+/* ================================================================
+   16) UPDATE-LOOP
+   ================================================================ */
 function updateMenuCamera(dt) {
   const base = baseZoom();
   cam.targetZoom = base * 0.8;
   cam.zoom = lerp(cam.zoom, cam.targetZoom, 1 - Math.exp(-1.5 * dt));
-  cam.x = Math.cos(state.time * 0.1) * 750;
-  cam.y = Math.sin(state.time * 0.13) * 550;
+  cam.x = Math.cos(worldTime * 0.1) * 750;
+  cam.y = Math.sin(worldTime * 0.13) * 550;
 }
 
 function updateCamera(dt) {
@@ -1589,8 +3101,21 @@ function updateCamera(dt) {
   cam.y = lerp(cam.y, ty, k);
 
   const speed = Math.hypot(ship.vx, ship.vy);
-  cam.targetZoom = baseZoom() * (1 - clamp(speed / 2800, 0, 0.3));
+  const speedFactor = 1 - clamp(speed / 2800, 0, 0.3);
+
+  /* Nähe zu Körpern: heranzoomen für Detail */
+  let nearDist = Infinity;
+  for (const b of currentBodies) {
+    const d = Math.hypot(ship.x - b.x, ship.y - b.y);
+    if (d < nearDist) nearDist = d;
+  }
+  const proximity = nearDist < 1200 ? 1 + (1 - nearDist / 1200) * 0.35 : 1;
+
+  const punch = 1 - zoomPunch;
+  cam.targetZoom = baseZoom() * speedFactor * proximity * punch;
   cam.zoom = lerp(cam.zoom, cam.targetZoom, 1 - Math.exp(-3 * dt));
+
+  if (zoomPunch > 0) zoomPunch = Math.max(0, zoomPunch - dt * 1.5);
 }
 
 function updateAudioParams(dt, speed) {
@@ -1598,51 +3123,78 @@ function updateAudioParams(dt, speed) {
   const ac = AudioSys.ctx;
   const t = ac.currentTime;
 
-  const thrustLevel = ship.thrusting && state.phase === 'playing' ? 0.19 : 0;
+  const thrustLevel = ship.thrusting && G.phase === 'playing' ? 0.19 : 0;
   AudioSys.thrustGain.gain.setTargetAtTime(thrustLevel, t, 0.05);
   AudioSys.thrustFilter.frequency.setTargetAtTime(320 + Math.min(speed, 900) * 0.55, t, 0.08);
 
-  const skim = state.skimActive && state.phase === 'playing' ? clamp(state.skimStrength, 0, 1.2) : 0;
+  const skim = G.skimActive && G.phase === 'playing' ? clamp(G.skimStrength, 0, 1.2) : 0;
   AudioSys.humGain.gain.setTargetAtTime(skim * 0.11, t, 0.07);
   AudioSys.humOsc.frequency.setTargetAtTime(68 + skim * 150, t, 0.07);
   AudioSys.humFilter.frequency.setTargetAtTime(130 + skim * 520, t, 0.07);
 
-  const tidal = state.phase === 'playing' ? clamp(state.tidal, 0, 1) : 0;
-  const pulse = 0.5 + 0.5 * Math.sin(state.time * 22);
+  const tidal = G.phase === 'playing' ? clamp(G.tidal, 0, 1) : 0;
+  const pulse = 0.5 + 0.5 * Math.sin(G.time * 22);
   AudioSys.warnGain.gain.setTargetAtTime(tidal * 0.09 * pulse, t, 0.05);
   AudioSys.warnOsc.frequency.setTargetAtTime(48 + tidal * 45, t, 0.08);
+
+  /* Ambient-Frequenz je nach Welt */
+  if (currentWorld) {
+    const baseFreq = currentWorld.id === 'helios' ? 42
+      : currentWorld.id === 'nyx' ? 48
+        : currentWorld.id === 'boreas' ? 38
+          : 55;
+    AudioSys.ambientOsc.frequency.setTargetAtTime(baseFreq, t, 0.5);
+    const ambGain = G.phase === 'playing' ? 0.03 : 0.015;
+    AudioSys.ambientGain.gain.setTargetAtTime(ambGain, t, 0.5);
+  }
 }
 
 function update(dt) {
-  state.time += dt;
+  worldTime += dt;
 
-  if (state.phase === 'paused') return;
+  /* Zeit-Skalierung (Slow-Motion bei Crash) */
+  if (G.timeScale < 1) {
+    G.timeScale = Math.min(1, G.timeScale + dt * 0.8);
+  }
+  const scaledDt = dt * G.timeScale;
+
+  if (G.phase === 'paused') return;
 
   /* ---------- MENÜ ---------- */
-  if (state.phase === 'menu') {
+  if (G.phase === 'menu') {
+    G.time += dt;
     updateMenuCamera(dt);
     updateParticles(dt);
-    for (const b of bodies) {
+    for (const b of currentBodies) {
       b.skimGlow = lerp(b.skimGlow, 0, 1 - Math.exp(-4 * dt));
       if (b.hitFlash > 0) b.hitFlash = Math.max(0, b.hitFlash - dt * 2);
+      b.rotation += b.rotSpeed * dt;
     }
     return;
   }
 
   /* ---------- GAME OVER ---------- */
-  if (state.phase === 'gameover') {
-    updateParticles(dt);
-    updateCores(dt * 0.35);
+  if (G.phase === 'gameover') {
+    G.time += dt;
+    updateParticles(scaledDt);
+    updateCores(scaledDt * 0.35);
     if (shake > 0) shake = Math.max(0, shake - dt * 42);
-    for (const b of bodies) {
+    for (const b of currentBodies) {
       b.skimGlow = lerp(b.skimGlow, 0, 1 - Math.exp(-4 * dt));
       if (b.hitFlash > 0) b.hitFlash = Math.max(0, b.hitFlash - dt * 2);
+      b.rotation += b.rotSpeed * dt;
     }
     return;
   }
 
   /* ---------- PLAYING ---------- */
-  if (hitStop > 0) { hitStop -= dt; updateHUD(); return; }
+  G.time += dt;
+
+  if (hitStop > 0) {
+    hitStop -= dt;
+    updateHUD();
+    return;
+  }
 
   /* Eingabe → Schubrichtung */
   const dir = getThrustDir();
@@ -1651,18 +3203,37 @@ function update(dt) {
   ship.thrustMag = dir.mag;
   ship.thrusting = dir.mag > 0.03;
 
-  /* Physik mit Sub-Stepping */
-  state.skimStrength = 0;
-  state.skimActive = false;
-  state.skimBody = null;
+  /* Treibstoff */
+  if (ship.thrusting) {
+    G.fuel = Math.max(0, G.fuel - CFG.FUEL_THRUST_DRAIN * scaledDt);
+    if (G.fuel <= 0) {
+      ship.thrustMag = 0;
+      ship.thrusting = false;
+    }
+  } else {
+    G.fuel = Math.min(getFuelMax(), G.fuel + CFG.FUEL_REGEN * scaledDt);
+  }
 
-  let acc = dt, steps = 0;
-  while (acc >= CFG.FIXED_DT && steps < CFG.MAX_STEPS && state.phase === 'playing') {
+  /* Magnet-Impuls-Timer */
+  if (ship.magnetSurgeTimer > 0) {
+    ship.magnetSurgeTimer -= scaledDt;
+  }
+
+  /* Physik mit Sub-Stepping */
+  G.skimStrength = 0;
+  G.skimActive = false;
+  G.skimBody = null;
+
+  let acc = scaledDt, steps = 0;
+  while (acc >= CFG.FIXED_DT && steps < CFG.MAX_STEPS && G.phase === 'playing') {
     stepPhysics(CFG.FIXED_DT);
     acc -= CFG.FIXED_DT;
     steps++;
   }
-  if (state.phase !== 'playing') { updateHUD(); return; }
+  if (G.phase !== 'playing') {
+    updateHUD();
+    return;
+  }
 
   /* Sonde ausrichten */
   const speed = Math.hypot(ship.vx, ship.vy);
@@ -1673,42 +3244,42 @@ function update(dt) {
     targetAngle = Math.atan2(ship.vy, ship.vx);
   }
   let diff = targetAngle - ship.angle;
-  while (diff > Math.PI)  diff -= TAU;
+  while (diff > Math.PI) diff -= TAU;
   while (diff < -Math.PI) diff += TAU;
   ship.angle += diff * (1 - Math.exp(-14 * dt));
 
   /* Skim-Auswertung */
-  if (state.skimActive) {
-    const prox = clamp(state.skimStrength, 0, 1.35);
+  if (G.skimActive) {
+    const prox = clamp(G.skimStrength, 0, 1.35);
 
-    if (!state.wasSkimming) {
-      state.skims++;
+    if (!G.wasSkimming) {
+      G.skims++;
       pushText(ship.x, ship.y - 34, 'SKIM', '#7fe3ff', 24);
     }
-    state.wasSkimming = true;
+    G.wasSkimming = true;
 
-    state.skimTick += dt;
-    if (state.skimTick >= 0.62) {
-      state.skimTick = 0;
-      state.combo++;
-      state.comboPulse = 1;
-      state.comboTimer = CFG.COMBO_TIMEOUT;
-      playPop(420 + Math.min(state.combo, 24) * 34);
+    G.skimTick += scaledDt;
+    if (G.skimTick >= 0.62) {
+      G.skimTick = 0;
+      G.combo++;
+      G.comboPulse = 1;
+      G.comboTimer = getComboTimeout();
+      playPop(420 + Math.min(G.combo, 24) * 34);
       pushText(ship.x, ship.y - 28, '×' + getMult(), '#ffd166', 20);
     }
 
-    const mult = getMult() * (state.overdriveTimer > 0 ? 2 : 1);
-    state.score += prox * 52 * mult * dt;
+    const mult = getMult() * (G.overdriveTimer > 0 ? 2 : 1);
+    G.score += prox * 52 * mult * scaledDt;
 
-    if (state.overdriveTimer <= 0) {
-      state.overdrive = Math.min(CFG.OVERDRIVE_MAX, state.overdrive + prox * 24 * dt);
-      if (state.overdrive >= CFG.OVERDRIVE_MAX) activateOverdrive();
+    if (G.overdriveTimer <= 0) {
+      G.overdrive = Math.min(CFG.OVERDRIVE_MAX, G.overdrive + prox * 24 * scaledDt);
+      if (G.overdrive >= CFG.OVERDRIVE_MAX) activateOverdrive();
     }
 
     /* Skim-Partikel */
-    state.skimParticleTimer -= dt;
-    if (state.skimParticleTimer <= 0 && prox > 0.2) {
-      state.skimParticleTimer = 0.05;
+    G.skimParticleTimer -= scaledDt;
+    if (G.skimParticleTimer <= 0 && prox > 0.2) {
+      G.skimParticleTimer = 0.05;
       const a = Math.random() * TAU;
       particles.push({
         type: 'spark',
@@ -1720,41 +3291,47 @@ function update(dt) {
       });
     }
   } else {
-    state.wasSkimming = false;
-    state.skimTick = 0;
+    G.wasSkimming = false;
+    G.skimTick = 0;
   }
 
   /* Gezeiten-Stress abbauen außerhalb der Roche-Zonen */
   let inRoche = false;
-  for (const b of bodies) {
-    if (dist2(ship.x, ship.y, b.x, b.y) < b.roche * b.roche) { inRoche = true; break; }
-  }
-  if (!inRoche) state.tidal = Math.max(0, state.tidal - 1.15 * dt);
-
-  /* Kombo-Verfall */
-  if (state.comboTimer > 0) {
-    state.comboTimer -= dt;
-    if (state.comboTimer <= 0) {
-      if (state.combo > 0) { state.combo = 0; state.comboPulse = 0; }
+  for (const b of currentBodies) {
+    if (dist2(ship.x, ship.y, b.x, b.y) < b.roche * b.roche) {
+      inRoche = true;
+      break;
     }
   }
-  if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+  if (!inRoche) G.tidal = Math.max(0, G.tidal - 1.15 * scaledDt);
+
+  /* Kombo-Verfall */
+  if (G.comboTimer > 0) {
+    G.comboTimer -= scaledDt;
+    if (G.comboTimer <= 0) {
+      if (G.combo > 0) {
+        G.combo = 0;
+        G.comboPulse = 0;
+      }
+    }
+  }
+  if (G.combo > G.maxCombo) G.maxCombo = G.combo;
 
   /* Overdrive-Timer */
-  if (state.overdriveTimer > 0) {
-    state.overdriveTimer -= dt;
-    if (state.overdriveTimer <= 0) {
-      state.overdriveTimer = 0;
+  if (G.overdriveTimer > 0) {
+    G.overdriveTimer -= scaledDt;
+    if (G.overdriveTimer <= 0) {
+      G.overdriveTimer = 0;
       pushText(ship.x, ship.y - 34, 'OVERDRIVE ENDE', '#7f9fbf', 20);
     }
   }
 
-  /* Kerne */
-  updateCoreSpawn(dt);
-  updateCores(dt);
+  /* Kerne & Kometen */
+  updateCoreSpawn(scaledDt);
+  updateCores(scaledDt);
 
   /* Rekorde */
-  if (speed > state.maxSpeed) state.maxSpeed = speed;
+  if (speed > G.maxSpeed) G.maxSpeed = speed;
 
   /* Trail */
   if (ship.trail.length === 0 ||
@@ -1765,9 +3342,9 @@ function update(dt) {
 
   /* Schub-Partikel */
   if (ship.thrustMag > 0.05) {
-    state.exhaustTimer -= dt;
-    if (state.exhaustTimer <= 0) {
-      state.exhaustTimer = 0.02;
+    G.exhaustTimer -= scaledDt;
+    if (G.exhaustTimer <= 0) {
+      G.exhaustTimer = 0.02;
       const back = 12;
       const bx = ship.x - Math.cos(ship.angle) * back;
       const by = ship.y - Math.sin(ship.angle) * back;
@@ -1780,25 +3357,26 @@ function update(dt) {
         life: rand(0.2, 0.45),
         maxLife: 0.45,
         size: rand(1.2, 2.8),
-        color: state.overdriveTimer > 0 ? '#ffd166' : '#7fe3ff'
+        color: G.overdriveTimer > 0 ? '#ffd166' : getShipSkin().color
       });
     }
   }
 
-  /* Körper-Glühen */
-  for (const b of bodies) {
-    const target = (state.skimBody === b) ? clamp(state.skimStrength, 0, 1) : 0;
+  /* Körper-Glühen & Rotation */
+  for (const b of currentBodies) {
+    const target = (G.skimBody === b) ? clamp(G.skimStrength, 0, 1) : 0;
     b.skimGlow = lerp(b.skimGlow, target, 1 - Math.exp(-9 * dt));
     if (b.hitFlash > 0) b.hitFlash = Math.max(0, b.hitFlash - dt * 2.5);
+    b.rotation += b.rotSpeed * dt;
   }
 
   /* Shake & Pulse */
   if (shake > 0) shake = Math.max(0, shake - dt * 42);
-  if (state.comboPulse > 0) state.comboPulse = Math.max(0, state.comboPulse - dt * 4);
+  if (G.comboPulse > 0) G.comboPulse = Math.max(0, G.comboPulse - dt * 4);
 
   /* Kamera & Partikel */
   updateCamera(dt);
-  updateParticles(dt);
+  updateParticles(scaledDt);
 
   /* Audio */
   updateAudioParams(dt, speed);
@@ -1807,15 +3385,15 @@ function update(dt) {
   updateHUD();
 }
 
-/* ============================================================
-   16) VORHERSAGE DER FLUGBAHN
-   ============================================================ */
+/* ================================================================
+   17) VORHERSAGE
+   ================================================================ */
 let predPoints = [];
 let predCounter = 0;
 
 function computePrediction() {
   predPoints = [];
-  if (state.phase !== 'playing') return;
+  if (G.phase !== 'playing' || !SAVE.settings.showPrediction) return;
 
   let px = ship.x, py = ship.y;
   let pvx = ship.vx, pvy = ship.vy;
@@ -1827,17 +3405,19 @@ function computePrediction() {
 
   for (let i = 0; i < 230; i++) {
     let ax = tax, ay = tay;
-    for (let j = 0; j < bodies.length; j++) {
-      const b = bodies[j];
+    for (let j = 0; j < currentBodies.length; j++) {
+      const b = currentBodies[j];
       const dx = b.x - px, dy = b.y - py;
       const r2 = dx * dx + dy * dy + CFG.SOFTENING;
       const inv = b.mu / (r2 * Math.sqrt(r2));
-      ax += dx * inv; ay += dy * inv;
+      ax += dx * inv;
+      ay += dy * inv;
     }
     const dd = Math.hypot(px, py);
-    if (dd > CFG.WORLD_R) {
-      const over = dd - CFG.WORLD_R;
-      const pull = Math.min(over * 1.4, 1100);
+    const worldR = currentWorld.worldR;
+    if (dd > worldR) {
+      const over = dd - worldR;
+      const pull = Math.min(over * 1.5, 1400);
       ax -= (px / dd) * pull;
       ay -= (py / dd) * pull;
     }
@@ -1850,22 +3430,37 @@ function computePrediction() {
     if (i % 4 === 0) predPoints.push(px, py);
 
     let hit = false;
-    for (let j = 0; j < bodies.length; j++) {
-      const b = bodies[j];
-      if (dist2(px, py, b.x, b.y) < b.radius * b.radius) { hit = true; break; }
+    for (let j = 0; j < currentBodies.length; j++) {
+      const b = currentBodies[j];
+      if (dist2(px, py, b.x, b.y) < b.radius * b.radius) {
+        hit = true;
+        break;
+      }
     }
     if (hit) break;
   }
 }
 
-/* ============================================================
-   17) RENDERING
-   ============================================================ */
+/* ================================================================
+   18) RENDERING
+   ================================================================ */
+function isVisible(x, y, r) {
+  const sx = (x - cam.x) * cam.zoom + W / 2;
+  const sy = (y - cam.y) * cam.zoom + H / 2;
+  const sr = r * cam.zoom;
+  return sx + sr > -80 && sx - sr < W + 80 && sy + sr > -80 && sy - sr < H + 80;
+}
+
 function drawBackground() {
-  const g = ctx.createRadialGradient(W * 0.5, H * 0.4, 0, W * 0.5, H * 0.5, Math.max(W, H) * 0.8);
-  g.addColorStop(0, '#0a1020');
-  g.addColorStop(0.5, '#060a14');
-  g.addColorStop(1, '#02030a');
+  const world = currentWorld;
+  const top = world ? world.bgTop : '#0a1020';
+  const mid = world ? world.bgMid : '#060a14';
+  const bot = world ? world.bgBot : '#02030a';
+
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, top);
+  g.addColorStop(0.55, mid);
+  g.addColorStop(1, bot);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
 
@@ -1883,7 +3478,7 @@ function drawBackground() {
     if (sx < 0) sx += W;
     let sy = (s.y - cam.y * s.p) % H;
     if (sy < 0) sy += H;
-    const tw = 0.72 + 0.28 * Math.sin(state.time * 1.8 + s.tw);
+    const tw = 0.7 + 0.3 * Math.sin(worldTime * s.twSpeed + s.tw);
     ctx.globalAlpha = s.a * tw;
     ctx.fillStyle = s.col;
     ctx.beginPath();
@@ -1894,9 +3489,10 @@ function drawBackground() {
 }
 
 function drawBoundary() {
+  const worldR = currentWorld.worldR;
   ctx.beginPath();
-  ctx.arc(0, 0, CFG.WORLD_R, 0, TAU);
-  ctx.strokeStyle = 'rgba(90,140,200,0.13)';
+  ctx.arc(0, 0, worldR, 0, TAU);
+  ctx.strokeStyle = 'rgba(90,140,200,0.12)';
   ctx.lineWidth = 3 / cam.zoom;
   ctx.setLineDash([16 / cam.zoom, 24 / cam.zoom]);
   ctx.stroke();
@@ -1904,19 +3500,21 @@ function drawBoundary() {
 }
 
 function drawBodyZones(b) {
+  if (!isVisible(b.x, b.y, b.roche * CFG.SKIM_OUTER + 50)) return;
+
   const outer = b.roche * CFG.SKIM_OUTER;
   const glow = b.skimGlow;
 
   /* äußere Skim-Grenze */
   ctx.beginPath();
   ctx.arc(b.x, b.y, outer, 0, TAU);
-  ctx.strokeStyle = 'rgba(80,190,255,0.07)';
+  ctx.strokeStyle = 'rgba(80,190,255,0.06)';
   ctx.lineWidth = 1.5 / cam.zoom;
   ctx.setLineDash([10 / cam.zoom, 16 / cam.zoom]);
   ctx.stroke();
   ctx.setLineDash([]);
 
-  const inRoche = dist2(ship.x, ship.y, b.x, b.y) < b.roche * b.roche && state.phase === 'playing';
+  const inRoche = G.phase === 'playing' && dist2(ship.x, ship.y, b.x, b.y) < b.roche * b.roche;
 
   /* Roche-Grenze */
   ctx.beginPath();
@@ -1928,20 +3526,20 @@ function drawBodyZones(b) {
     ctx.shadowBlur = 24 * glow;
     ctx.shadowColor = 'rgba(255,180,60,0.95)';
   } else if (inRoche) {
-    const pulse = 0.5 + 0.5 * Math.sin(state.time * 16);
+    const pulse = 0.5 + 0.5 * Math.sin(G.time * 16);
     ctx.strokeStyle = `rgba(255,70,70,${0.5 + pulse * 0.4})`;
     ctx.lineWidth = (3 + pulse * 2) / cam.zoom;
     ctx.shadowBlur = 16;
     ctx.shadowColor = 'rgba(255,60,60,0.8)';
   } else {
-    ctx.strokeStyle = 'rgba(255,90,90,0.38)';
+    ctx.strokeStyle = 'rgba(255,90,90,0.35)';
     ctx.lineWidth = 2 / cam.zoom;
   }
   ctx.stroke();
   ctx.shadowBlur = 0;
 
-  /* Skim-Bogen */
-  if (glow > 0.05 && state.phase === 'playing') {
+  /* Skim-Bogen in Flugrichtung */
+  if (glow > 0.05 && G.phase === 'playing') {
     const ang = Math.atan2(ship.y - b.y, ship.x - b.x);
     const span = 0.3 + glow * 0.4;
     ctx.beginPath();
@@ -1960,10 +3558,9 @@ function drawBodyZones(b) {
 function drawRings(b, back) {
   const rx = b.radius * 2.2;
   const ry = b.radius * 0.52;
-  const tilt = -0.38;
   ctx.save();
   ctx.translate(b.x, b.y);
-  ctx.rotate(tilt);
+  ctx.rotate(-0.38);
 
   if (back) {
     for (let i = 0; i < 4; i++) {
@@ -1988,7 +3585,8 @@ function drawRings(b, back) {
 }
 
 function drawPlanet(b) {
-  /* Atmosphären-Glow */
+  if (!isVisible(b.x, b.y, b.radius * 2.5)) return;
+
   const glowR = b.radius * 2.4;
   const g = ctx.createRadialGradient(b.x, b.y, b.radius * 0.8, b.x, b.y, glowR);
   g.addColorStop(0, hexToRgba(b.glow, 0.28));
@@ -2019,6 +3617,10 @@ function drawPlanet(b) {
   ctx.clip();
 
   if (b.detail) {
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    ctx.rotate(b.rotation);
+    ctx.translate(-b.x, -b.y);
     for (const d of b.detail) {
       const px = b.x + Math.cos(d.a) * b.radius * d.d;
       const py = b.y + Math.sin(d.a) * b.radius * d.d;
@@ -2027,9 +3629,14 @@ function drawPlanet(b) {
       ctx.fillStyle = `rgba(0,0,0,${d.al})`;
       ctx.fill();
     }
+    ctx.restore();
   }
 
   if (b.kind === 'gas') {
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    ctx.rotate(b.rotation * 0.3);
+    ctx.translate(-b.x, -b.y);
     for (let i = 0; i < 7; i++) {
       const yy = b.y - b.radius + (i + 0.5) * (b.radius * 2 / 7);
       ctx.beginPath();
@@ -2037,6 +3644,7 @@ function drawPlanet(b) {
       ctx.fillStyle = i % 2 === 0 ? 'rgba(255,225,170,0.10)' : 'rgba(110,55,15,0.15)';
       ctx.fill();
     }
+    ctx.restore();
   }
 
   /* Terminator-Schatten */
@@ -2069,15 +3677,15 @@ function drawPlanet(b) {
   }
 }
 
-function drawHole(b) {
-  const t = state.time;
+function drawHole(b, massive) {
+  if (!isVisible(b.x, b.y, b.roche * 1.3 + 100)) return;
 
-  /* Gravitations-Glow */
+  const t = G.time;
   const gR = b.roche * 1.15;
   const g = ctx.createRadialGradient(b.x, b.y, b.radius, b.x, b.y, gR);
-  g.addColorStop(0, 'rgba(150,100,255,0.30)');
-  g.addColorStop(0.4, 'rgba(90,60,200,0.14)');
-  g.addColorStop(1, 'rgba(40,20,90,0)');
+  g.addColorStop(0, massive ? 'rgba(255,180,60,0.35)' : 'rgba(150,100,255,0.30)');
+  g.addColorStop(0.4, massive ? 'rgba(255,120,30,0.15)' : 'rgba(90,60,200,0.14)');
+  g.addColorStop(1, massive ? 'rgba(90,40,10,0)' : 'rgba(40,20,90,0)');
   ctx.fillStyle = g;
   ctx.beginPath();
   ctx.arc(b.x, b.y, gR, 0, TAU);
@@ -2088,16 +3696,28 @@ function drawHole(b) {
   ctx.translate(b.x, b.y);
   ctx.rotate(-0.28);
   ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 4; i++) {
+  const rings = massive ? 6 : 4;
+  for (let i = 0; i < rings; i++) {
     const rr = b.radius * 2.4 + i * 12;
     const ry = rr * 0.26;
     const rot = t * (2.2 - i * 0.55) + i * 1.3;
     ctx.beginPath();
     ctx.ellipse(0, 0, rr, ry, 0, rot, rot + 1.9);
-    ctx.strokeStyle = i === 0 ? 'rgba(255,180,90,0.85)'
-                    : i === 1 ? 'rgba(255,120,200,0.55)'
-                    : i === 2 ? 'rgba(190,110,255,0.40)'
-                    :           'rgba(110,80,255,0.26)';
+    let col;
+    if (massive) {
+      col = i === 0 ? 'rgba(255,220,120,0.9)'
+        : i === 1 ? 'rgba(255,170,70,0.7)'
+          : i === 2 ? 'rgba(255,120,40,0.5)'
+            : i === 3 ? 'rgba(220,90,30,0.35)'
+              : i === 4 ? 'rgba(160,60,20,0.22)'
+                : 'rgba(100,40,15,0.15)';
+    } else {
+      col = i === 0 ? 'rgba(255,180,90,0.85)'
+        : i === 1 ? 'rgba(255,120,200,0.55)'
+          : i === 2 ? 'rgba(190,110,255,0.40)'
+            : 'rgba(110,80,255,0.26)';
+    }
+    ctx.strokeStyle = col;
     ctx.lineWidth = 8 - i * 2;
     ctx.lineCap = 'round';
     ctx.stroke();
@@ -2113,30 +3733,94 @@ function drawHole(b) {
   /* Photonenring */
   ctx.beginPath();
   ctx.arc(b.x, b.y, b.radius + 2.5, 0, TAU);
-  ctx.strokeStyle = 'rgba(210,170,255,0.95)';
+  ctx.strokeStyle = massive ? 'rgba(255,220,140,0.95)' : 'rgba(210,170,255,0.95)';
   ctx.lineWidth = 2.6 / cam.zoom;
   ctx.shadowBlur = 26;
-  ctx.shadowColor = '#a070ff';
+  ctx.shadowColor = massive ? '#ffb14a' : '#a070ff';
   ctx.stroke();
   ctx.shadowBlur = 0;
 
   /* Innerer Lensing-Glow */
   ctx.beginPath();
   ctx.arc(b.x, b.y, b.radius + 9, 0, TAU);
-  ctx.strokeStyle = 'rgba(160,120,255,0.18)';
+  ctx.strokeStyle = massive ? 'rgba(255,180,80,0.18)' : 'rgba(160,120,255,0.18)';
   ctx.lineWidth = 12 / cam.zoom;
   ctx.stroke();
 }
 
+function drawNeutron(b) {
+  if (!isVisible(b.x, b.y, b.roche * 1.3 + 100)) return;
+
+  const t = G.time;
+
+  /* Glow */
+  const g = ctx.createRadialGradient(b.x, b.y, b.radius * 0.5, b.x, b.y, b.roche * 1.4);
+  g.addColorStop(0, 'rgba(230,245,255,0.5)');
+  g.addColorStop(0.3, 'rgba(180,220,255,0.22)');
+  g.addColorStop(1, 'rgba(100,150,255,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(b.x, b.y, b.roche * 1.4, 0, TAU);
+  ctx.fill();
+
+  /* Pulsar-Beams */
+  const beamAngle = t * 3.0;
+  ctx.save();
+  ctx.translate(b.x, b.y);
+  ctx.rotate(beamAngle);
+  ctx.globalCompositeOperation = 'lighter';
+
+  for (let s = 0; s < 2; s++) {
+    const sign = s === 0 ? 1 : -1;
+    const beamLen = b.roche * 2.2;
+    const bw = b.radius * 0.9;
+    const grad = ctx.createLinearGradient(0, 0, beamLen * sign, 0);
+    grad.addColorStop(0, 'rgba(230,245,255,0.85)');
+    grad.addColorStop(0.3, 'rgba(180,220,255,0.35)');
+    grad.addColorStop(1, 'rgba(120,170,255,0)');
+    ctx.beginPath();
+    ctx.moveTo(0, -bw);
+    ctx.lineTo(beamLen * sign, -bw * 0.3);
+    ctx.lineTo(beamLen * sign, bw * 0.3);
+    ctx.lineTo(0, bw);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+  ctx.restore();
+  ctx.globalCompositeOperation = 'source-over';
+
+  /* Kern */
+  ctx.beginPath();
+  ctx.arc(b.x, b.y, b.radius, 0, TAU);
+  ctx.fillStyle = '#ffffff';
+  ctx.shadowBlur = 30;
+  ctx.shadowColor = '#cfe9ff';
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  /* Puls-Ring */
+  const pulse = (t * 1.5) % 1;
+  const pr = b.radius + pulse * b.roche * 1.2;
+  ctx.beginPath();
+  ctx.arc(b.x, b.y, pr, 0, TAU);
+  ctx.strokeStyle = `rgba(200,230,255,${0.4 * (1 - pulse)})`;
+  ctx.lineWidth = 2 / cam.zoom;
+  ctx.stroke();
+}
+
 function drawBody(b) {
-  if (b.kind === 'hole') drawHole(b);
+  if (b.kind === 'hole') drawHole(b, false);
+  else if (b.kind === 'smbh') drawHole(b, true);
+  else if (b.kind === 'neutron') drawNeutron(b);
   else drawPlanet(b);
 }
 
 function drawCores() {
   ctx.globalCompositeOperation = 'lighter';
   for (const c of cores) {
-    const pulse = 0.72 + 0.28 * Math.sin(state.time * 6 + c.phase);
+    if (!isVisible(c.x, c.y, 60)) continue;
+    const pulse = 0.72 + 0.28 * Math.sin(G.time * 6 + c.phase);
     const fade = c.life < 3 ? clamp(c.life / 3, 0, 1) : 1;
 
     const g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, 34 * pulse);
@@ -2156,7 +3840,7 @@ function drawCores() {
 
     ctx.save();
     ctx.translate(c.x, c.y);
-    ctx.rotate(state.time * 1.6 + c.phase);
+    ctx.rotate(G.time * 1.6 + c.phase);
     ctx.beginPath();
     ctx.moveTo(0, -9 * pulse);
     ctx.lineTo(7 * pulse, 0);
@@ -2170,8 +3854,45 @@ function drawCores() {
   ctx.globalCompositeOperation = 'source-over';
 }
 
+function drawComets() {
+  for (const cm of comets) {
+    if (!isVisible(cm.x, cm.y, 100)) continue;
+
+    /* Trail */
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 1; i < cm.trail.length; i++) {
+      const a = (i / cm.trail.length) * 0.6;
+      ctx.beginPath();
+      ctx.moveTo(cm.trail[i - 1].x, cm.trail[i - 1].y);
+      ctx.lineTo(cm.trail[i].x, cm.trail[i].y);
+      ctx.strokeStyle = `rgba(255,220,160,${a})`;
+      ctx.lineWidth = (1 + a * 3) / cam.zoom;
+      ctx.stroke();
+    }
+
+    /* Glow */
+    const g = ctx.createRadialGradient(cm.x, cm.y, 0, cm.x, cm.y, 30);
+    g.addColorStop(0, 'rgba(255,245,200,0.9)');
+    g.addColorStop(0.4, 'rgba(255,200,120,0.4)');
+    g.addColorStop(1, 'rgba(255,150,60,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cm.x, cm.y, 30, 0, TAU);
+    ctx.fill();
+
+    /* Kern */
+    ctx.beginPath();
+    ctx.arc(cm.x, cm.y, cm.radius, 0, TAU);
+    ctx.fillStyle = '#fffbe8';
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+}
+
 function drawPrediction() {
-  if (state.phase !== 'playing' || predPoints.length < 4) return;
+  if (G.phase !== 'playing' || predPoints.length < 4) return;
+  if (!SAVE.settings.showPrediction) return;
+
   ctx.globalCompositeOperation = 'lighter';
   const n = predPoints.length / 2;
   for (let i = 0; i < n - 1; i++) {
@@ -2190,6 +3911,7 @@ function drawParticles() {
   ctx.globalCompositeOperation = 'lighter';
 
   for (const p of particles) {
+    if (p.x !== undefined && !isVisible(p.x, p.y, 100) && p.type !== 'text') continue;
     const a = clamp(p.life / p.maxLife, 0, 1);
 
     if (p.type === 'ring') {
@@ -2223,7 +3945,7 @@ function drawTrail() {
   const t = ship.trail;
   if (t.length < 2) return;
   ctx.globalCompositeOperation = 'lighter';
-  const col = getShipColor();
+  const col = getShipSkin().color;
   for (let i = 1; i < t.length; i++) {
     const a = (i / t.length) * 0.5;
     ctx.beginPath();
@@ -2239,10 +3961,12 @@ function drawTrail() {
 }
 
 function drawShip() {
-  if (state.phase !== 'playing' && state.phase !== 'paused') return;
+  if (G.phase !== 'playing' && G.phase !== 'paused' && G.phase !== 'gameover') return;
+  if (G.phase === 'gameover' && G.crashTimer <= 0) return;
 
-  const col = state.overdriveTimer > 0 ? '#ffd166' : getShipColor();
-  const flick = state.tidal > 0.45 ? (0.7 + 0.3 * Math.sin(state.time * 30)) : 1;
+  const skin = getShipSkin();
+  const col = G.overdriveTimer > 0 ? '#ffd166' : skin.color;
+  const flick = G.tidal > 0.45 ? (0.7 + 0.3 * Math.sin(G.time * 30)) : 1;
 
   ctx.save();
   ctx.translate(ship.x, ship.y);
@@ -2250,7 +3974,7 @@ function drawShip() {
   ctx.globalAlpha = flick;
 
   /* Schubflamme */
-  if (ship.thrustMag > 0.05) {
+  if (ship.thrustMag > 0.05 && G.phase === 'playing') {
     const fl = (10 + Math.random() * 14) * ship.thrustMag;
     const g = ctx.createLinearGradient(-8, 0, -8 - fl, 0);
     g.addColorStop(0, 'rgba(160,240,255,0.95)');
@@ -2300,9 +4024,9 @@ function drawShip() {
   ctx.restore();
 
   /* Overdrive-Aura */
-  if (state.overdriveTimer > 0) {
+  if (G.overdriveTimer > 0) {
     ctx.globalCompositeOperation = 'lighter';
-    const pulse = 0.6 + 0.4 * Math.sin(state.time * 14);
+    const pulse = 0.6 + 0.4 * Math.sin(G.time * 14);
     const g = ctx.createRadialGradient(ship.x, ship.y, 0, ship.x, ship.y, 78 * pulse);
     g.addColorStop(0, 'rgba(255,210,90,0.32)');
     g.addColorStop(1, 'rgba(255,180,40,0)');
@@ -2313,11 +4037,38 @@ function drawShip() {
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  /* Gezeiten-Warnring */
-  if (state.tidal > 0.5) {
+  /* Magnetfeld-Visualisierung */
+  if (SAVE.settings.magnetVis && G.phase === 'playing') {
+    const mr = getMagnetRange();
     ctx.beginPath();
-    ctx.arc(ship.x, ship.y, 26 + state.tidal * 12, 0, TAU);
-    ctx.strokeStyle = `rgba(255,60,60,${(state.tidal - 0.5) * 0.9})`;
+    ctx.arc(ship.x, ship.y, mr, 0, TAU);
+    ctx.strokeStyle = ship.magnetSurgeTimer > 0
+      ? 'rgba(255,209,102,0.25)'
+      : 'rgba(120,200,255,0.10)';
+    ctx.lineWidth = 1 / cam.zoom;
+    ctx.setLineDash([6 / cam.zoom, 10 / cam.zoom]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  /* Schild-Ring */
+  if (ship.shieldActive && G.phase === 'playing') {
+    const pulse = 0.6 + 0.4 * Math.sin(G.time * 4);
+    ctx.beginPath();
+    ctx.arc(ship.x, ship.y, 32 + pulse * 4, 0, TAU);
+    ctx.strokeStyle = `rgba(127,227,255,${0.5 + pulse * 0.3})`;
+    ctx.lineWidth = 2.5 / cam.zoom;
+    ctx.shadowBlur = 14;
+    ctx.shadowColor = '#7fe3ff';
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+
+  /* Gezeiten-Warnring */
+  if (G.tidal > 0.5) {
+    ctx.beginPath();
+    ctx.arc(ship.x, ship.y, 26 + G.tidal * 12, 0, TAU);
+    ctx.strokeStyle = `rgba(255,60,60,${(G.tidal - 0.5) * 0.9})`;
     ctx.lineWidth = 2.5 / cam.zoom;
     ctx.stroke();
   }
@@ -2325,7 +4076,7 @@ function drawShip() {
 
 /* --- Screen-Space-Effekte --- */
 function drawSpeedLines() {
-  if (state.phase !== 'playing') return;
+  if (G.phase !== 'playing') return;
   const speed = Math.hypot(ship.vx, ship.vy);
   if (speed < 450) return;
   const intensity = clamp((speed - 450) / 900, 0, 1);
@@ -2349,9 +4100,9 @@ function drawSpeedLines() {
 }
 
 function drawVignette() {
-  const tidal = clamp(state.tidal, 0, 1);
+  const tidal = clamp(G.tidal, 0, 1);
   if (tidal > 0.02) {
-    const pulse = 0.55 + 0.45 * Math.sin(state.time * 18);
+    const pulse = 0.55 + 0.45 * Math.sin(G.time * 18);
     const g = ctx.createRadialGradient(
       W / 2, H / 2, Math.min(W, H) * 0.26,
       W / 2, H / 2, Math.max(W, H) * 0.72
@@ -2361,8 +4112,8 @@ function drawVignette() {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
   }
-  if (state.overdriveTimer > 0) {
-    const pulse = 0.5 + 0.5 * Math.sin(state.time * 10);
+  if (G.overdriveTimer > 0) {
+    const pulse = 0.5 + 0.5 * Math.sin(G.time * 10);
     const g = ctx.createRadialGradient(
       W / 2, H / 2, Math.min(W, H) * 0.34,
       W / 2, H / 2, Math.max(W, H) * 0.75
@@ -2445,12 +4196,13 @@ function drawJoystick() {
 }
 
 function drawMinimap() {
-  if (state.phase === 'menu') return;
+  if (G.phase === 'menu') return;
 
   const r = W < 500 ? 52 : 68;
   const cx = W - r - 16;
   const cy = H - r - 16;
-  const scale = r / CFG.WORLD_R;
+  const worldR = currentWorld ? currentWorld.worldR : 6000;
+  const scale = r / worldR;
 
   ctx.save();
 
@@ -2467,7 +4219,7 @@ function drawMinimap() {
   ctx.clip();
 
   /* Körper */
-  for (const b of bodies) {
+  for (const b of currentBodies) {
     const bx = cx + b.x * scale;
     const by = cy + b.y * scale;
     const br = Math.max(2.5, b.radius * scale * 1.5);
@@ -2491,8 +4243,16 @@ function drawMinimap() {
     ctx.fill();
   }
 
+  /* Kometen */
+  for (const cm of comets) {
+    ctx.beginPath();
+    ctx.arc(cx + cm.x * scale, cy + cm.y * scale, 1.8, 0, TAU);
+    ctx.fillStyle = '#ffd166';
+    ctx.fill();
+  }
+
   /* Sonde */
-  if (state.phase === 'playing' || state.phase === 'paused') {
+  if (G.phase === 'playing' || G.phase === 'paused') {
     const sx = cx + ship.x * scale;
     const sy = cy + ship.y * scale;
     ctx.beginPath();
@@ -2522,20 +4282,30 @@ function render() {
   ctx.scale(cam.zoom, cam.zoom);
   ctx.translate(-cam.x, -cam.y);
 
-  drawBoundary();
-  for (const b of bodies) drawBodyZones(b);
-  for (const b of bodies) drawBody(b);
-  drawCores();
-  if (state.phase === 'playing') drawPrediction();
-  drawParticles();
-  if (state.phase === 'playing' || state.phase === 'paused') {
-    drawTrail();
-    drawShip();
+  if (currentWorld) {
+    drawBoundary();
+
+    /* Zonen hinter den Körpern */
+    for (const b of currentBodies) drawBodyZones(b);
+
+    /* Körper */
+    for (const b of currentBodies) drawBody(b);
+
+    drawCores();
+    drawComets();
+
+    if (G.phase === 'playing') drawPrediction();
+    drawParticles();
+
+    if (G.phase === 'playing' || G.phase === 'paused' || G.phase === 'gameover') {
+      drawTrail();
+      drawShip();
+    }
   }
 
   ctx.restore();
 
-  if (state.phase === 'playing' || state.phase === 'paused') {
+  if (G.phase === 'playing' || G.phase === 'paused') {
     drawSpeedLines();
     drawVignette();
     drawThrustLine();
@@ -2546,9 +4316,388 @@ function render() {
   drawMinimap();
 }
 
-/* ============================================================
-   18) HAUPTLOOP
-   ============================================================ */
+/* ================================================================
+   19) UI-SCREENS
+   ================================================================ */
+function hideAllScreens() {
+  el.menuScreen.classList.add('hidden');
+  el.worldsScreen.classList.add('hidden');
+  el.shopScreen.classList.add('hidden');
+  el.statsScreen.classList.add('hidden');
+  el.settingsScreen.classList.add('hidden');
+  el.pauseScreen.classList.add('hidden');
+  el.overScreen.classList.add('hidden');
+}
+
+function showScreen(name) {
+  hideAllScreens();
+  el.hud.classList.add('hidden');
+
+  if (name === 'menu') {
+    G.phase = 'menu';
+    el.menuScreen.classList.remove('hidden');
+    refreshMenuUI();
+  } else if (name === 'worlds') {
+    el.worldsScreen.classList.remove('hidden');
+    refreshWorldsUI();
+  } else if (name === 'shop') {
+    el.shopScreen.classList.remove('hidden');
+    refreshShopUI();
+  } else if (name === 'stats') {
+    el.statsScreen.classList.remove('hidden');
+    refreshStatsUI();
+  } else if (name === 'settings') {
+    el.settingsScreen.classList.remove('hidden');
+    refreshSettingsUI();
+  }
+}
+
+let shopTab = 'upgrades';
+
+function refreshAllUI() {
+  refreshMenuUI();
+  refreshWorldsUI();
+  refreshShopUI();
+  refreshStatsUI();
+  refreshSettingsUI();
+}
+
+function refreshMenuUI() {
+  el.menuCredits.textContent = SAVE.credits.toLocaleString('de-DE');
+  el.menuHigh.textContent = SAVE.highscore.toLocaleString('de-DE');
+  el.menuCombo.textContent = '×' + SAVE.bestCombo;
+
+  const w = getWorldById(SAVE.selectedWorld);
+  el.menuWorldName.textContent = w.name;
+  el.menuWorldDesc.textContent = w.desc;
+  el.menuWorldStars.textContent = '★'.repeat(w.difficulty) + '☆'.repeat(Math.max(0, 4 - w.difficulty));
+  el.menuWorldMult.textContent = '×' + w.scoreMult;
+
+  /* Mode-Cards */
+  document.querySelectorAll('.mode-card').forEach(c => {
+    c.classList.toggle('selected', c.dataset.mode === SAVE.settings.mode);
+  });
+
+  /* Play-Button */
+  el.startBtn.classList.add('ready');
+  el.startBtn.disabled = false;
+
+  /* World-Display-Farbe */
+  const wd = document.getElementById('menuWorldDisplay');
+  if (wd) {
+    wd.querySelector('.wd-icon').textContent = w.icon;
+  }
+}
+
+function refreshWorldsUI() {
+  el.worldsGrid.innerHTML = '';
+  for (const w of WORLDS) {
+    const unlocked = SAVE.worlds.includes(w.id);
+    const selected = SAVE.selectedWorld === w.id;
+
+    const card = document.createElement('div');
+    card.className = 'world-card' + (selected ? ' selected' : '') + (unlocked ? '' : ' locked');
+    card.style.setProperty('--wc', hexToRgba(w.accent, 0.25));
+
+    const stars = '★'.repeat(w.difficulty) + '☆'.repeat(Math.max(0, 4 - w.difficulty));
+
+    let reqHtml = '';
+    if (!unlocked) {
+      reqHtml = `<div class="wc-req">🔒 Benötigt ${w.unlockReq.toLocaleString('de-DE')} Highscore</div>`;
+    }
+
+    card.innerHTML = `
+      <div class="wc-selected">✓ AUSGEWÄHLT</div>
+      <div class="wc-header">
+        <div class="wc-name">${w.name}</div>
+        <div class="wc-lock">${unlocked ? '' : '🔒'}</div>
+      </div>
+      <div class="wc-desc">${w.desc}</div>
+      <div class="wc-meta">
+        <span class="stars">${stars}</span>
+        <span class="mult">×${w.scoreMult}</span>
+      </div>
+      ${reqHtml}
+    `;
+
+    if (unlocked) {
+      card.addEventListener('click', () => {
+        SAVE.selectedWorld = w.id;
+        saveGame();
+        loadWorld(w.id);
+        playClick();
+        refreshWorldsUI();
+        refreshMenuUI();
+      });
+    }
+
+    el.worldsGrid.appendChild(card);
+  }
+}
+
+function refreshShopUI() {
+  el.shopCredits.textContent = SAVE.credits.toLocaleString('de-DE');
+  el.shopGrid.innerHTML = '';
+
+  if (shopTab === 'upgrades') {
+    for (const u of UPGRADES) {
+      const level = upgradeLevel(u.id);
+      const maxed = level >= u.maxLevel;
+      const cost = maxed ? 0 : u.costs[level];
+      const canAfford = SAVE.credits >= cost;
+
+      const item = document.createElement('div');
+      item.className = 'shop-item' + (maxed ? ' owned' : canAfford ? '' : ' cant-afford');
+      item.innerHTML = `
+        <div class="shop-icon">${u.icon}</div>
+        <div class="shop-info">
+          <div class="shop-name">${u.name}</div>
+          <div class="shop-desc">${u.desc}</div>
+          <div class="shop-level">LEVEL ${level} / ${u.maxLevel}</div>
+          <div class="shop-effect">${u.effectText(level)}</div>
+        </div>
+      `;
+
+      const btn = document.createElement('button');
+      btn.className = 'shop-buy' + (maxed ? ' owned-btn' : '');
+      if (maxed) {
+        btn.textContent = 'MAX';
+        btn.disabled = true;
+      } else {
+        btn.textContent = cost.toLocaleString('de-DE') + ' CR';
+        if (!canAfford) {
+          btn.disabled = true;
+        } else {
+          btn.addEventListener('click', () => buyUpgrade(u));
+        }
+      }
+      item.appendChild(btn);
+      el.shopGrid.appendChild(item);
+    }
+  } else if (shopTab === 'skins') {
+    for (const s of SKINS) {
+      const owned = SAVE.skins.includes(s.id);
+      const selected = SAVE.selectedSkin === s.id;
+
+      const item = document.createElement('div');
+      item.className = 'shop-item' + (owned ? ' owned' : '');
+      item.innerHTML = `
+        <div class="shop-icon" style="color:${s.color};text-shadow:0 0 14px ${s.color}">◆</div>
+        <div class="shop-info">
+          <div class="shop-name">${s.name}</div>
+          <div class="shop-desc">${s.desc}</div>
+          <div class="shop-effect" style="color:${s.color}">${selected ? 'AUSGERÜSTET' : owned ? 'BESITZT' : ''}</div>
+        </div>
+      `;
+
+      const btn = document.createElement('button');
+      if (selected) {
+        btn.className = 'shop-buy owned-btn';
+        btn.textContent = 'AKTIV';
+        btn.disabled = true;
+      } else if (owned) {
+        btn.className = 'shop-buy';
+        btn.textContent = 'WÄHLEN';
+        btn.addEventListener('click', () => {
+          SAVE.selectedSkin = s.id;
+          saveGame();
+          playClick();
+          refreshShopUI();
+        });
+      } else {
+        btn.className = 'shop-buy';
+        btn.textContent = s.cost.toLocaleString('de-DE') + ' CR';
+        if (SAVE.credits < s.cost) {
+          btn.disabled = true;
+        } else {
+          btn.addEventListener('click', () => buySkin(s));
+        }
+      }
+      item.appendChild(btn);
+      el.shopGrid.appendChild(item);
+    }
+  } else if (shopTab === 'consumables') {
+    for (const c of CONSUMABLES) {
+      const active = !!SAVE.consumables[c.id];
+
+      const item = document.createElement('div');
+      item.className = 'shop-item' + (active ? ' owned' : '');
+      item.innerHTML = `
+        <div class="shop-icon">${c.icon}</div>
+        <div class="shop-info">
+          <div class="shop-name">${c.name}</div>
+          <div class="shop-desc">${c.desc}</div>
+          <div class="shop-effect" style="color:${active ? '#7fd6a0' : '#6f8ba6'}">${active ? '✓ AKTIV FÜR NÄCHSTEN RUN' : 'NICHT AKTIV'}</div>
+        </div>
+      `;
+
+      const btn = document.createElement('button');
+      if (active) {
+        btn.className = 'shop-buy owned-btn';
+        btn.textContent = 'AKTIV';
+        btn.disabled = true;
+      } else {
+        btn.className = 'shop-buy';
+        btn.textContent = c.cost.toLocaleString('de-DE') + ' CR';
+        if (SAVE.credits < c.cost) {
+          btn.disabled = true;
+        } else {
+          btn.addEventListener('click', () => buyConsumable(c));
+        }
+      }
+      item.appendChild(btn);
+      el.shopGrid.appendChild(item);
+    }
+  }
+}
+
+function buyUpgrade(u) {
+  const level = upgradeLevel(u.id);
+  if (level >= u.maxLevel) return;
+  const cost = u.costs[level];
+  if (SAVE.credits < cost) return;
+
+  SAVE.credits -= cost;
+  SAVE.upgrades[u.id] = level + 1;
+  saveGame();
+  playPurchase();
+  toast(`✓ ${u.name} → Level ${level + 1}`);
+  refreshShopUI();
+  refreshMenuUI();
+}
+
+function buySkin(s) {
+  if (SAVE.skins.includes(s.id)) return;
+  if (SAVE.credits < s.cost) return;
+
+  SAVE.credits -= s.cost;
+  SAVE.skins.push(s.id);
+  SAVE.selectedSkin = s.id;
+  saveGame();
+  playPurchase();
+  toast(`✓ Skin „${s.name}" freigeschaltet`);
+  refreshShopUI();
+  refreshMenuUI();
+}
+
+function buyConsumable(c) {
+  if (SAVE.consumables[c.id]) return;
+  if (SAVE.credits < c.cost) return;
+
+  SAVE.credits -= c.cost;
+  SAVE.consumables[c.id] = true;
+  saveGame();
+  playPurchase();
+  toast(`✓ ${c.name} aktiviert`);
+  refreshShopUI();
+  refreshMenuUI();
+}
+
+function refreshStatsUI() {
+  const s = SAVE.stats;
+  const boxes = [
+    { label: 'HIGHSCORE', value: SAVE.highscore.toLocaleString('de-DE'), gold: true },
+    { label: 'BESTE KOMBO', value: '×' + SAVE.bestCombo, gold: true },
+    { label: 'CREDITS', value: SAVE.credits.toLocaleString('de-DE'), gold: true },
+    { label: 'TOTAL RUNS', value: s.totalRuns },
+    { label: 'TOTAL SKIMS', value: s.totalSkims },
+    { label: 'TOTAL KERNE', value: s.totalCores },
+    { label: 'TOTAL SCORE', value: s.totalScore.toLocaleString('de-DE') },
+    { label: 'BESTE WELT', value: s.bestWorld ? getWorldById(s.bestWorld).name : '—' }
+  ];
+
+  el.statsGrid.innerHTML = '';
+  for (const b of boxes) {
+    const box = document.createElement('div');
+    box.className = 'stat-box';
+    box.innerHTML = `
+      <div class="sb-label">${b.label}</div>
+      <div class="sb-value${b.gold ? ' gold' : ''}">${b.value}</div>
+    `;
+    el.statsGrid.appendChild(box);
+  }
+
+  el.achievementsList.innerHTML = '';
+  for (const a of ACHIEVEMENTS) {
+    const unlocked = SAVE.achievements.includes(a.id);
+    const div = document.createElement('div');
+    div.className = 'achv' + (unlocked ? ' unlocked' : '');
+    div.innerHTML = `
+      <div class="achv-icon">${a.icon}</div>
+      <div class="achv-info">
+        <div class="achv-name">${a.name}</div>
+        <div class="achv-desc">${a.desc}</div>
+      </div>
+      <div class="achv-reward">+${a.reward} CR</div>
+    `;
+    el.achievementsList.appendChild(div);
+  }
+}
+
+function refreshSettingsUI() {
+  refreshToggleStates();
+}
+
+function refreshToggleStates() {
+  el.toggleSound.classList.toggle('on', !SAVE.settings.muted);
+  el.togglePrediction.classList.toggle('on', SAVE.settings.showPrediction);
+  el.toggleShake.classList.toggle('on', SAVE.settings.screenShake);
+  el.toggleMagnetVis.classList.toggle('on', SAVE.settings.magnetVis);
+}
+
+/* ================================================================
+   20) GAME-OVER-UI
+   ================================================================ */
+function showGameOver(score, isNewHigh, newWorlds, newAchievements, creditsEarned) {
+  el.deathReason.textContent = G.deathReason;
+  el.finalScore.textContent = score.toLocaleString('de-DE');
+  el.finalCombo.textContent = '×' + G.maxCombo;
+  el.finalSkims.textContent = G.skims;
+  el.finalSpeed.textContent = Math.round(G.maxSpeed);
+  el.finalCredits.textContent = '+' + creditsEarned.toLocaleString('de-DE');
+  el.finalHigh.textContent = SAVE.highscore.toLocaleString('de-DE');
+  el.finalWorld.textContent = currentWorld ? currentWorld.name : '—';
+
+  let html = '';
+  if (isNewHigh) {
+    html += '<div style="color:#ffd166;letter-spacing:.2em;margin-bottom:6px">★ NEUER HIGHSCORE ★</div>';
+  }
+  if (newWorlds.length) {
+    html += '<div style="color:#7fd6a0;letter-spacing:.18em;margin-bottom:5px">NEUE WELT FREIGESCHALTET</div>';
+    for (const w of newWorlds) html += `<span class="badge">${w.name}</span>`;
+  }
+  if (newAchievements.length) {
+    html += '<div style="color:#ffd166;letter-spacing:.18em;margin:8px 0 5px">ERRUNGENSCHAFTEN</div>';
+    for (const a of newAchievements) html += `<span class="badge" style="background:rgba(255,209,102,0.12);border-color:rgba(255,209,102,0.4);color:#ffd166">${a.icon} ${a.name}</span>`;
+  }
+  if (!html) {
+    const owned = UPGRADES.filter(u => upgradeLevel(u.id) > 0);
+    if (owned.length) {
+      html += '<div style="color:#4f7a94;letter-spacing:.16em">AKTIVE UPGRADES</div>';
+      for (const u of owned) html += `<span class="badge" style="opacity:.65">${u.name} Lv.${upgradeLevel(u.id)}</span>`;
+    } else {
+      html += '<div style="color:#3f6480;letter-spacing:.14em">Sammle Credits für Upgrades</div>';
+    }
+  }
+  el.unlockList.innerHTML = html;
+
+  el.overScreen.classList.remove('hidden');
+}
+
+/* ================================================================
+   21) NOTIFICATIONS
+   ================================================================ */
+let notifTimeout = 0;
+function toast(msg) {
+  el.notification.textContent = msg;
+  el.notification.classList.add('show');
+  clearTimeout(notifTimeout);
+  notifTimeout = setTimeout(() => el.notification.classList.remove('show'), 2400);
+}
+
+/* ================================================================
+   22) HAUPTLOOP
+   ================================================================ */
 let lastTime = performance.now();
 
 function loop(now) {
@@ -2566,35 +4715,53 @@ function loop(now) {
   render();
 }
 
-/* ============================================================
-   19) UI-WIRING & INITIALISIERUNG
-   ============================================================ */
-const modeCards = Array.from(document.querySelectorAll('.mode-card'));
-
-function selectMode(mode) {
-  state.mode = mode;
-  input.mode = mode;
-  modeCards.forEach(c => {
-    c.classList.toggle('selected', c.dataset.mode === mode);
+/* ================================================================
+   23) UI-WIRING
+   ================================================================ */
+document.querySelectorAll('.mode-card').forEach(card => {
+  card.addEventListener('click', () => {
+    SAVE.settings.mode = card.dataset.mode;
+    input.mode = SAVE.settings.mode;
+    saveGame();
+    playClick();
+    refreshMenuUI();
   });
-  el.startBtn.disabled = false;
-  el.startBtn.classList.add('ready');
-  Store.set('rs_mode', mode);
-}
-
-modeCards.forEach(card => {
-  card.addEventListener('click', () => selectMode(card.dataset.mode));
 });
 
 el.startBtn.addEventListener('click', () => {
-  if (!state.mode) return;
+  if (!SAVE.settings.mode) return;
+  input.mode = SAVE.settings.mode;
   startRun();
+});
+
+el.openWorldsBtn = document.getElementById('openWorldsBtn');
+el.openShopBtn = document.getElementById('openShopBtn');
+el.openStatsBtn = document.getElementById('openStatsBtn');
+el.openSettingsBtn = document.getElementById('openSettingsBtn');
+
+el.openWorldsBtn.addEventListener('click', () => { playClick(); showScreen('worlds'); });
+el.openShopBtn.addEventListener('click', () => { playClick(); showScreen('shop'); });
+el.openStatsBtn.addEventListener('click', () => { playClick(); showScreen('stats'); });
+el.openSettingsBtn.addEventListener('click', () => { playClick(); showScreen('settings'); });
+
+el.worldsBackBtn.addEventListener('click', () => { playClick(); showScreen('menu'); });
+el.shopBackBtn.addEventListener('click', () => { playClick(); showScreen('menu'); });
+el.statsBackBtn.addEventListener('click', () => { playClick(); showScreen('menu'); });
+el.settingsBackBtn.addEventListener('click', () => { playClick(); showScreen('menu'); });
+
+document.querySelectorAll('.shop-tabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    shopTab = btn.dataset.tab;
+    document.querySelectorAll('.shop-tabs button').forEach(b => b.classList.toggle('active', b === btn));
+    playClick();
+    refreshShopUI();
+  });
 });
 
 el.pauseBtn.addEventListener('click', (e) => {
   e.stopPropagation();
-  if (state.phase === 'playing') pauseGame();
-  else if (state.phase === 'paused') resumeGame();
+  if (G.phase === 'playing') pauseGame();
+  else if (G.phase === 'paused') resumeGame();
 });
 
 el.soundBtn.addEventListener('click', (e) => {
@@ -2605,34 +4772,81 @@ el.soundBtn.addEventListener('click', (e) => {
 
 document.getElementById('resumeBtn').addEventListener('click', resumeGame);
 document.getElementById('pauseRestartBtn').addEventListener('click', startRun);
-document.getElementById('pauseMenuBtn').addEventListener('click', toMenu);
+document.getElementById('pauseMenuBtn').addEventListener('click', () => {
+  G.phase = 'menu';
+  showScreen('menu');
+});
 el.retryBtn.addEventListener('click', startRun);
-document.getElementById('overMenuBtn').addEventListener('click', toMenu);
+el.overMenuBtn.addEventListener('click', () => {
+  G.phase = 'menu';
+  showScreen('menu');
+});
 
-/* Mute-Zustand laden */
-AudioSys.muted = Store.get('rs_muted', '0') === '1';
-el.soundBtn.textContent = AudioSys.muted ? '🔇' : '🔊';
+/* Settings toggles */
+el.toggleSound.addEventListener('click', () => {
+  setMuted(!SAVE.settings.muted);
+  playClick();
+});
 
-/* Standardmodus anhand Gerät */
-const savedMode = Store.get('rs_mode', '');
-const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
-const defaultMode = savedMode === 'touch' || savedMode === 'kbm'
-  ? savedMode
-  : (isTouch ? 'touch' : 'kbm');
-selectMode(defaultMode);
+el.togglePrediction.addEventListener('click', () => {
+  SAVE.settings.showPrediction = !SAVE.settings.showPrediction;
+  saveGame();
+  playClick();
+  refreshToggleStates();
+});
 
-/* Menü-Stats */
-el.menuHigh.textContent = highscore.toLocaleString('de-DE');
-el.menuCombo.textContent = '×' + bestComboMx;
+el.toggleShake.addEventListener('click', () => {
+  SAVE.settings.screenShake = !SAVE.settings.screenShake;
+  saveGame();
+  playClick();
+  refreshToggleStates();
+});
 
-/* Audio erst nach User-Interaktion starten */
-window.addEventListener('pointerdown', resumeAudio, { once: true });
-window.addEventListener('keydown', resumeAudio, { once: true });
+el.toggleMagnetVis.addEventListener('click', () => {
+  SAVE.settings.magnetVis = !SAVE.settings.magnetVis;
+  saveGame();
+  playClick();
+  refreshToggleStates();
+});
 
-/* Start */
-resize();
-state.phase = 'menu';
-requestAnimationFrame(loop);
+el.resetSaveBtn.addEventListener('click', () => {
+  if (confirm('Wirklich den gesamten Speicherstand zurücksetzen?')) {
+    resetSave();
+  }
+});
+
+/* ================================================================
+   24) INITIALISIERUNG
+   ================================================================ */
+function boot() {
+  resize();
+
+  /* Audio-Mute aus Save */
+  AudioSys.muted = SAVE.settings.muted;
+  el.soundBtn.textContent = AudioSys.muted ? '🔇' : '🔊';
+
+  /* Standard-Modus */
+  if (!SAVE.settings.mode) {
+    const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+    SAVE.settings.mode = isTouch ? 'touch' : 'kbm';
+  }
+  input.mode = SAVE.settings.mode;
+
+  /* Welt laden */
+  loadWorld(SAVE.selectedWorld);
+
+  /* Menu zeigen */
+  G.phase = 'menu';
+  showScreen('menu');
+
+  /* Audio erst nach Interaktion */
+  window.addEventListener('pointerdown', resumeAudio, { once: true });
+  window.addEventListener('keydown', resumeAudio, { once: true });
+
+  requestAnimationFrame(loop);
+}
+
+boot();
 
 })();
 </script>
