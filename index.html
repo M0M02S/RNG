@@ -7,18 +7,16 @@
 <title>ROCHE SKIMMER</title>
 <style>
   /* ============================================================
-     BASIS-STYLES
+     BASIS
      ============================================================ */
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
     --bg: #04050b;
     --panel: rgba(10, 18, 30, 0.88);
-    --panel-light: rgba(18, 30, 48, 0.85);
     --border: rgba(90, 150, 210, 0.35);
     --border-strong: rgba(120, 190, 255, 0.65);
     --accent: #7fe3ff;
-    --accent2: #4fb8e8;
     --warn: #ff5a3c;
     --gold: #ffd166;
     --green: #7fd6a0;
@@ -28,25 +26,18 @@
   }
 
   html, body {
-    width: 100%;
-    height: 100%;
+    width: 100%; height: 100%;
     overflow: hidden;
     background: var(--bg);
     touch-action: none;
     overscroll-behavior: none;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     color: var(--text);
-    -webkit-user-select: none;
-    user-select: none;
+    -webkit-user-select: none; user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
 
-  #game {
-    display: block;
-    width: 100%;
-    height: 100%;
-    cursor: crosshair;
-  }
+  #game { display: block; width: 100%; height: 100%; cursor: crosshair; }
 
   button {
     font-family: inherit;
@@ -57,23 +48,16 @@
 
   .hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
-  /* ============================================================
-     SCROLLBAR (für Shop/Stats-Screens)
-     ============================================================ */
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-track { background: rgba(10, 18, 30, 0.5); }
-  ::-webkit-scrollbar-thumb {
-    background: rgba(90, 150, 210, 0.4);
-    border-radius: 4px;
-  }
+  ::-webkit-scrollbar-thumb { background: rgba(90, 150, 210, 0.4); border-radius: 4px; }
   ::-webkit-scrollbar-thumb:hover { background: rgba(120, 190, 255, 0.6); }
 
   /* ============================================================
      HUD
      ============================================================ */
   #hud {
-    position: fixed;
-    inset: 0;
+    position: fixed; inset: 0;
     pointer-events: none;
     z-index: 10;
     font-size: 12px;
@@ -82,122 +66,50 @@
   }
 
   .hud-tl { position: absolute; top: 14px; left: 16px; }
-  .hud-tr {
-    position: absolute;
-    top: 14px;
-    right: 16px;
-    display: flex;
-    gap: 8px;
-    pointer-events: auto;
-  }
-  .hud-tc {
-    position: absolute;
-    top: 14px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(360px, 56vw);
-  }
+  .hud-tr { position: absolute; top: 14px; right: 16px; display: flex; gap: 8px; pointer-events: auto; }
+  .hud-tc { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); width: min(360px, 56vw); }
   .hud-bl { position: absolute; bottom: 16px; left: 16px; }
 
-  .label {
-    font-size: 10px;
-    letter-spacing: 0.22em;
-    color: var(--dim);
-    margin-bottom: 2px;
-  }
+  .label { font-size: 10px; letter-spacing: 0.22em; color: var(--dim); margin-bottom: 2px; }
 
   .value {
-    font-size: 26px;
-    font-weight: 700;
-    color: var(--text-bright);
-    line-height: 1;
+    font-size: 26px; font-weight: 700;
+    color: var(--text-bright); line-height: 1;
     text-shadow: 0 0 18px rgba(90, 180, 255, 0.55);
     font-variant-numeric: tabular-nums;
   }
   .value.small { font-size: 18px; }
 
-  /* Kombo-Zeile */
-  .combo-row {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    margin-top: 8px;
-  }
+  .combo-row { display: flex; align-items: center; gap: 9px; margin-top: 8px; }
   #comboVal {
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--gold);
+    font-size: 20px; font-weight: 700; color: var(--gold);
     text-shadow: 0 0 20px rgba(255, 180, 60, 0.7);
     transition: color 0.15s;
     will-change: transform;
   }
-  .combo-bar {
-    width: 70px;
-    height: 4px;
-    border-radius: 2px;
-    background: rgba(60, 90, 130, 0.3);
-    overflow: hidden;
-  }
-  #comboFill {
-    height: 100%;
-    width: 0%;
-    background: var(--gold);
-    border-radius: 2px;
-    transition: width 0.08s linear;
-  }
+  .combo-bar { width: 70px; height: 4px; border-radius: 2px; background: rgba(60, 90, 130, 0.3); overflow: hidden; }
+  #comboFill { height: 100%; width: 0%; background: var(--gold); border-radius: 2px; transition: width 0.08s linear; }
 
-  /* Meter */
-  .meter-label {
-    font-size: 10px;
-    letter-spacing: 0.22em;
-    color: var(--dim);
-    margin-bottom: 5px;
-    text-align: center;
-  }
+  .meter-label { font-size: 10px; letter-spacing: 0.22em; color: var(--dim); margin-bottom: 5px; text-align: center; }
   .meter {
-    height: 9px;
-    border-radius: 5px;
+    height: 9px; border-radius: 5px;
     background: rgba(60, 90, 130, 0.28);
     border: 1px solid rgba(90, 140, 200, 0.3);
     overflow: hidden;
     box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.6);
   }
-  .meter-fill {
-    height: 100%;
-    width: 0%;
-    border-radius: 5px;
-    transition: width 0.06s linear, background 0.2s;
-  }
-  .meter-fill.od {
-    background: linear-gradient(90deg, #1e6bff, #56e0ff);
-    box-shadow: 0 0 14px rgba(70, 200, 255, 0.8);
-  }
-  .meter-fill.od.active {
-    background: linear-gradient(90deg, #ffb14a, #fff08a);
-    box-shadow: 0 0 22px rgba(255, 210, 90, 1);
-  }
-  .meter-fill.tidal {
-    background: linear-gradient(90deg, #ff5a3c, #ff2d55);
-    box-shadow: 0 0 14px rgba(255, 60, 60, 0.8);
-  }
-  .meter-fill.fuel {
-    background: linear-gradient(90deg, #3fd67a, #7fe3a0);
-    box-shadow: 0 0 14px rgba(80, 220, 130, 0.6);
-  }
-  .meter-fill.fuel.low {
-    background: linear-gradient(90deg, #ff5a3c, #ffb14a);
-    box-shadow: 0 0 14px rgba(255, 120, 60, 0.8);
-  }
+  .meter-fill { height: 100%; width: 0%; border-radius: 5px; transition: width 0.06s linear, background 0.2s; }
+  .meter-fill.od { background: linear-gradient(90deg, #1e6bff, #56e0ff); box-shadow: 0 0 14px rgba(70, 200, 255, 0.8); }
+  .meter-fill.od.active { background: linear-gradient(90deg, #ffb14a, #fff08a); box-shadow: 0 0 22px rgba(255, 210, 90, 1); }
+  .meter-fill.tidal { background: linear-gradient(90deg, #ff5a3c, #ff2d55); box-shadow: 0 0 14px rgba(255, 60, 60, 0.8); }
+  .meter-fill.fuel { background: linear-gradient(90deg, #3fd67a, #7fe3a0); box-shadow: 0 0 14px rgba(80, 220, 130, 0.6); }
+  .meter-fill.fuel.low { background: linear-gradient(90deg, #ff5a3c, #ffb14a); box-shadow: 0 0 14px rgba(255, 120, 60, 0.8); }
 
-  /* HUD-Buttons */
   .hud-tr button {
     pointer-events: auto;
     font-size: 15px;
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
     color: #a9d6ff;
     background: rgba(20, 36, 56, 0.7);
     border: 1px solid rgba(90, 150, 210, 0.4);
@@ -205,55 +117,35 @@
     backdrop-filter: blur(6px);
     transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.08s;
   }
-  .hud-tr button:hover {
-    background: rgba(40, 70, 105, 0.85);
-    color: #fff;
-    border-color: var(--border-strong);
-  }
+  .hud-tr button:hover { background: rgba(40, 70, 105, 0.85); color: #fff; border-color: var(--border-strong); }
   .hud-tr button:active { transform: scale(0.92); }
 
-  /* Hinweis */
   #hint {
-    position: absolute;
-    top: 62px;
-    left: 50%;
+    position: absolute; top: 62px; left: 50%;
     transform: translateX(-50%);
-    font-size: 10px;
-    letter-spacing: 0.16em;
-    color: #557a9c;
-    text-align: center;
-    white-space: nowrap;
-    opacity: 1;
+    font-size: 10px; letter-spacing: 0.16em;
+    color: #557a9c; text-align: center;
+    white-space: nowrap; opacity: 1;
     transition: opacity 1.2s;
-    max-width: 90vw;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    max-width: 90vw; overflow: hidden; text-overflow: ellipsis;
   }
   #hint.fade { opacity: 0; }
 
-  /* Welt-Anzeige */
   #worldTag {
-    position: absolute;
-    bottom: 16px;
-    left: 50%;
+    position: absolute; bottom: 16px; left: 50%;
     transform: translateX(-50%);
-    font-size: 10px;
-    letter-spacing: 0.24em;
-    color: #4a6a88;
-    text-align: center;
+    font-size: 10px; letter-spacing: 0.24em;
+    color: #4a6a88; text-align: center;
     white-space: nowrap;
   }
 
   /* ============================================================
-     SCREENS (allgemein)
+     SCREENS
      ============================================================ */
   .screen {
-    position: fixed;
-    inset: 0;
+    position: fixed; inset: 0;
     z-index: 30;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: flex; align-items: center; justify-content: center;
     padding: 20px;
     background: radial-gradient(circle at 50% 45%, rgba(10, 14, 28, 0.78), rgba(2, 3, 8, 0.96));
     backdrop-filter: blur(4px);
@@ -271,86 +163,48 @@
     text-align: center;
     animation: pop 0.25s cubic-bezier(0.2, 1.4, 0.5, 1);
   }
-
   @keyframes pop {
     from { transform: scale(0.94); opacity: 0; }
-    to   { transform: scale(1);    opacity: 1; }
+    to { transform: scale(1); opacity: 1; }
   }
-
   .panel h1 {
-    font-size: 19px;
-    letter-spacing: 0.26em;
+    font-size: 19px; letter-spacing: 0.26em;
     color: var(--warn);
     text-shadow: 0 0 24px rgba(255, 80, 80, 0.7);
     margin-bottom: 4px;
   }
+  .reason { font-size: 10px; letter-spacing: 0.18em; color: #6f8ba6; margin-bottom: 18px; }
 
-  .reason {
-    font-size: 10px;
-    letter-spacing: 0.18em;
-    color: #6f8ba6;
-    margin-bottom: 18px;
-  }
-
-  .stats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 16px;
-  }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
   .stats > div {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
+    display: flex; flex-direction: column; gap: 3px;
     padding: 9px 8px;
     border-radius: 9px;
     background: rgba(255, 255, 255, 0.035);
     border: 1px solid rgba(90, 150, 210, 0.16);
   }
-  .stats span {
-    font-size: 9px;
-    letter-spacing: 0.2em;
-    color: var(--dim);
-  }
-  .stats b {
-    font-size: 18px;
-    color: var(--text-bright);
-    font-variant-numeric: tabular-nums;
-  }
+  .stats span { font-size: 9px; letter-spacing: 0.2em; color: var(--dim); }
+  .stats b { font-size: 18px; color: var(--text-bright); font-variant-numeric: tabular-nums; }
   .stats .full { grid-column: 1 / -1; }
-  .stats .full b {
-    font-size: 24px;
-    color: var(--gold);
-    text-shadow: 0 0 18px rgba(255, 190, 70, 0.6);
-  }
+  .stats .full b { font-size: 24px; color: var(--gold); text-shadow: 0 0 18px rgba(255, 190, 70, 0.6); }
 
   .unlocks {
-    font-size: 10px;
-    letter-spacing: 0.1em;
-    color: var(--green);
-    line-height: 1.7;
-    margin-bottom: 16px;
-    min-height: 1px;
+    font-size: 10px; letter-spacing: 0.1em;
+    color: var(--green); line-height: 1.7;
+    margin-bottom: 16px; min-height: 1px;
   }
   .unlocks .badge {
     display: inline-block;
-    padding: 3px 9px;
-    margin: 2px 3px;
+    padding: 3px 9px; margin: 2px 3px;
     border-radius: 20px;
     background: rgba(40, 200, 130, 0.12);
     border: 1px solid rgba(60, 230, 150, 0.4);
   }
 
-  .btn-col {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
+  .btn-col { display: flex; flex-direction: column; gap: 10px; }
   .btn-col button {
     width: 100%;
-    font-size: 13px;
-    font-weight: 700;
+    font-size: 13px; font-weight: 700;
     letter-spacing: 0.22em;
     padding: 13px;
     border-radius: 10px;
@@ -359,40 +213,29 @@
     border: 1px solid rgba(90, 150, 210, 0.4);
     transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.08s;
   }
-  .btn-col button:hover {
-    background: rgba(40, 70, 105, 0.85);
-    color: #fff;
-    border-color: var(--border-strong);
-  }
+  .btn-col button:hover { background: rgba(40, 70, 105, 0.85); color: #fff; border-color: var(--border-strong); }
   .btn-col button:active { transform: scale(0.97); }
-
   .btn-col button.primary {
     color: #06121e;
     background: linear-gradient(180deg, #7fe3ff, #33a8ff);
     border: none;
     box-shadow: 0 0 30px rgba(60, 170, 255, 0.55);
   }
-  .btn-col button.primary:hover {
-    background: linear-gradient(180deg, #a8ecff, #4fbcff);
-    color: #000;
-  }
+  .btn-col button.primary:hover { background: linear-gradient(180deg, #a8ecff, #4fbcff); color: #000; }
   .btn-col button.primary small {
-    display: block;
-    font-size: 9px;
-    letter-spacing: 0.2em;
-    opacity: 0.6;
+    display: block; font-size: 9px;
+    letter-spacing: 0.2em; opacity: 0.6;
     margin-top: 3px;
   }
 
   /* ============================================================
-     HAUPTMENÜ
+     MENÜ
      ============================================================ */
   #menuScreen {
     background: radial-gradient(circle at 50% 40%, rgba(8, 14, 28, 0.72), rgba(2, 3, 8, 0.96));
     overflow-y: auto;
     align-items: flex-start;
-    padding-top: 24px;
-    padding-bottom: 24px;
+    padding-top: 24px; padding-bottom: 24px;
   }
 
   .menu-inner {
@@ -414,17 +257,12 @@
   }
 
   .tagline {
-    font-size: 11px;
-    letter-spacing: 0.34em;
-    color: #5a80a6;
-    margin-bottom: 24px;
+    font-size: 11px; letter-spacing: 0.34em;
+    color: #5a80a6; margin-bottom: 24px;
   }
 
-  /* Credits-Anzeige */
   .credits-bar {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
+    display: inline-flex; align-items: center; gap: 10px;
     padding: 8px 18px;
     margin-bottom: 22px;
     border-radius: 30px;
@@ -437,28 +275,17 @@
   .credits-bar .credits-icon { font-size: 16px; }
   .credits-bar b { font-size: 16px; font-variant-numeric: tabular-nums; }
 
-  /* Mode-Auswahl */
   .section-label {
-    font-size: 10px;
-    letter-spacing: 0.3em;
+    font-size: 10px; letter-spacing: 0.3em;
     color: var(--dim);
     margin-bottom: 10px;
     text-align: left;
     padding-left: 4px;
   }
 
-  .mode-cards {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 20px;
-  }
-
+  .mode-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
   .mode-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
     padding: 18px 12px;
     border-radius: 14px;
     background: rgba(16, 28, 44, 0.72);
@@ -467,81 +294,40 @@
     transition: all 0.18s;
     pointer-events: auto;
   }
-  .mode-card:hover {
-    border-color: var(--border-strong);
-    background: rgba(28, 50, 78, 0.85);
-    transform: translateY(-2px);
-  }
+  .mode-card:hover { border-color: var(--border-strong); background: rgba(28, 50, 78, 0.85); transform: translateY(-2px); }
   .mode-card.selected {
     border-color: var(--accent);
     background: rgba(40, 90, 140, 0.55);
     box-shadow: 0 0 26px rgba(80, 190, 255, 0.35), inset 0 0 20px rgba(80, 190, 255, 0.12);
   }
   .mode-card .icon { font-size: 28px; }
-  .mode-card .name {
-    font-size: 12px;
-    letter-spacing: 0.18em;
-    font-weight: 700;
-    color: var(--text-bright);
-  }
-  .mode-card .desc {
-    font-size: 9px;
-    letter-spacing: 0.05em;
-    color: #6f8ba6;
-    line-height: 1.5;
-  }
+  .mode-card .name { font-size: 12px; letter-spacing: 0.18em; font-weight: 700; color: var(--text-bright); }
+  .mode-card .desc { font-size: 9px; letter-spacing: 0.05em; color: #6f8ba6; line-height: 1.5; }
 
-  /* Welt-Anzeige im Menü */
   .world-display {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 14px 18px;
-    margin-bottom: 18px;
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 18px; margin-bottom: 18px;
     border-radius: 12px;
     background: rgba(16, 28, 44, 0.55);
     border: 1px solid rgba(80, 140, 200, 0.25);
     text-align: left;
   }
-  .world-display .wd-icon {
-    font-size: 32px;
-    flex-shrink: 0;
-  }
+  .world-display .wd-icon { font-size: 32px; flex-shrink: 0; }
   .world-display .wd-info { flex: 1; min-width: 0; }
-  .world-display .wd-name {
-    font-size: 13px;
-    letter-spacing: 0.2em;
-    font-weight: 700;
-    color: var(--text-bright);
-    margin-bottom: 3px;
-  }
-  .world-display .wd-desc {
-    font-size: 10px;
-    letter-spacing: 0.04em;
-    color: #6f8ba6;
-    line-height: 1.4;
-  }
-  .world-display .wd-meta {
-    display: flex;
-    gap: 10px;
-    margin-top: 6px;
-    font-size: 9px;
-    letter-spacing: 0.14em;
-  }
+  .world-display .wd-name { font-size: 13px; letter-spacing: 0.2em; font-weight: 700; color: var(--text-bright); margin-bottom: 3px; }
+  .world-display .wd-desc { font-size: 10px; letter-spacing: 0.04em; color: #6f8ba6; line-height: 1.4; }
+  .world-display .wd-meta { display: flex; gap: 10px; margin-top: 6px; font-size: 9px; letter-spacing: 0.14em; }
   .world-display .wd-meta .stars { color: var(--gold); }
   .world-display .wd-meta .mult { color: var(--accent); }
 
-  /* Großer Play-Button */
   .play-btn {
     width: min(360px, 88%);
     margin: 0 auto 14px;
     display: block;
-    font-size: 17px;
-    font-weight: 800;
+    font-size: 17px; font-weight: 800;
     letter-spacing: 0.3em;
     padding: 17px;
-    border: none;
-    border-radius: 12px;
+    border: none; border-radius: 12px;
     background: linear-gradient(180deg, #7fe3ff, #2b9cf5);
     color: #04121f;
     box-shadow: 0 0 34px rgba(60, 170, 255, 0.55);
@@ -550,13 +336,9 @@
     pointer-events: none;
   }
   .play-btn.ready { opacity: 1; pointer-events: auto; }
-  .play-btn.ready:hover {
-    background: linear-gradient(180deg, #a8ecff, #4fbcff);
-    transform: translateY(-2px);
-  }
+  .play-btn.ready:hover { background: linear-gradient(180deg, #a8ecff, #4fbcff); transform: translateY(-2px); }
   .play-btn.ready:active { transform: scale(0.97); }
 
-  /* Sub-Menü-Buttons */
   .submenu {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -565,60 +347,46 @@
     margin: 0 auto 18px;
   }
   .submenu button {
-    font-size: 10px;
-    letter-spacing: 0.16em;
+    font-size: 10px; letter-spacing: 0.16em;
     padding: 12px 6px;
     border-radius: 10px;
     color: #a9d6ff;
     background: rgba(20, 36, 56, 0.7);
     border: 1px solid rgba(90, 150, 210, 0.3);
     transition: all 0.15s;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
   }
   .submenu button:hover {
     background: rgba(40, 70, 105, 0.85);
-    color: #fff;
-    border-color: var(--border-strong);
+    color: #fff; border-color: var(--border-strong);
     transform: translateY(-2px);
   }
   .submenu button:active { transform: scale(0.96); }
   .submenu button .sm-icon { font-size: 18px; }
 
-  .menu-stats {
-    font-size: 10px;
-    letter-spacing: 0.18em;
-    color: #5a80a6;
-  }
+  .menu-stats { font-size: 10px; letter-spacing: 0.18em; color: #5a80a6; }
   .menu-stats b { color: var(--gold); }
 
   /* ============================================================
-     WELTEN-SCREEN
+     SUB-SCREENS
      ============================================================ */
-  #worldsScreen {
+  #worldsScreen, #shopScreen, #statsScreen, #settingsScreen {
     align-items: flex-start;
-    padding-top: 30px;
-    padding-bottom: 30px;
+    padding-top: 30px; padding-bottom: 30px;
   }
 
   .screen-header {
     width: min(900px, 94vw);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    display: flex; align-items: center; justify-content: space-between;
     margin-bottom: 20px;
   }
   .screen-header h2 {
-    font-size: 18px;
-    letter-spacing: 0.26em;
+    font-size: 18px; letter-spacing: 0.26em;
     color: var(--text-bright);
     text-shadow: 0 0 20px rgba(90, 180, 255, 0.5);
   }
   .back-btn {
-    font-size: 11px;
-    letter-spacing: 0.18em;
+    font-size: 11px; letter-spacing: 0.18em;
     padding: 9px 16px;
     border-radius: 9px;
     color: #a9d6ff;
@@ -626,11 +394,7 @@
     border: 1px solid rgba(90, 150, 210, 0.35);
     transition: all 0.15s;
   }
-  .back-btn:hover {
-    background: rgba(40, 70, 105, 0.85);
-    color: #fff;
-    border-color: var(--border-strong);
-  }
+  .back-btn:hover { background: rgba(40, 70, 105, 0.85); color: #fff; border-color: var(--border-strong); }
   .back-btn:active { transform: scale(0.96); }
 
   .worlds-grid {
@@ -639,7 +403,6 @@
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 14px;
   }
-
   .world-card {
     position: relative;
     padding: 18px;
@@ -653,8 +416,7 @@
   }
   .world-card::before {
     content: '';
-    position: absolute;
-    inset: 0;
+    position: absolute; inset: 0;
     background: radial-gradient(circle at 30% 0%, var(--wc, rgba(80, 160, 255, 0.15)), transparent 70%);
     opacity: 0.5;
     pointer-events: none;
@@ -668,94 +430,44 @@
     border-color: var(--accent);
     box-shadow: 0 0 26px rgba(80, 190, 255, 0.35), inset 0 0 20px rgba(80, 190, 255, 0.08);
   }
-  .world-card.locked {
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
-  .world-card.locked:hover {
-    transform: none;
-    border-color: rgba(80, 140, 200, 0.28);
-    box-shadow: none;
-  }
+  .world-card.locked { opacity: 0.55; cursor: not-allowed; }
+  .world-card.locked:hover { transform: none; border-color: rgba(80, 140, 200, 0.28); box-shadow: none; }
 
   .world-card .wc-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
-    position: relative;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px; position: relative;
   }
-  .world-card .wc-name {
-    font-size: 13px;
-    letter-spacing: 0.18em;
-    font-weight: 700;
-    color: var(--text-bright);
-  }
-  .world-card .wc-lock {
-    font-size: 14px;
-    color: var(--warn);
-  }
+  .world-card .wc-name { font-size: 13px; letter-spacing: 0.18em; font-weight: 700; color: var(--text-bright); }
+  .world-card .wc-lock { font-size: 14px; color: var(--warn); }
   .world-card .wc-desc {
-    font-size: 10px;
-    letter-spacing: 0.04em;
-    color: #6f8ba6;
-    line-height: 1.5;
-    margin-bottom: 12px;
-    min-height: 30px;
+    font-size: 10px; letter-spacing: 0.04em;
+    color: #6f8ba6; line-height: 1.5;
+    margin-bottom: 12px; min-height: 30px;
     position: relative;
   }
   .world-card .wc-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 9px;
-    letter-spacing: 0.14em;
-    position: relative;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 9px; letter-spacing: 0.14em; position: relative;
   }
   .world-card .wc-meta .stars { color: var(--gold); }
   .world-card .wc-meta .mult { color: var(--accent); }
   .world-card .wc-req {
-    font-size: 9px;
-    letter-spacing: 0.12em;
-    color: var(--warn);
-    margin-top: 8px;
+    font-size: 9px; letter-spacing: 0.12em;
+    color: var(--warn); margin-top: 8px;
     position: relative;
   }
   .world-card .wc-selected {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    font-size: 9px;
-    letter-spacing: 0.16em;
-    color: var(--accent);
-    opacity: 0;
+    position: absolute; top: 12px; right: 12px;
+    font-size: 9px; letter-spacing: 0.16em;
+    color: var(--accent); opacity: 0;
     transition: opacity 0.2s;
   }
   .world-card.selected .wc-selected { opacity: 1; }
 
-  /* ============================================================
-     SHOP-SCREEN
-     ============================================================ */
-  #shopScreen {
-    align-items: flex-start;
-    padding-top: 30px;
-    padding-bottom: 30px;
-  }
-
-  .shop-content {
-    width: min(900px, 94vw);
-  }
-
-  .shop-tabs {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 18px;
-    width: min(900px, 94vw);
-  }
+  .shop-tabs { display: flex; gap: 8px; margin-bottom: 18px; width: min(900px, 94vw); }
   .shop-tabs button {
     flex: 1;
-    font-size: 11px;
-    letter-spacing: 0.18em;
+    font-size: 11px; letter-spacing: 0.18em;
     padding: 12px;
     border-radius: 10px;
     color: #a9d6ff;
@@ -763,11 +475,7 @@
     border: 1px solid rgba(90, 150, 210, 0.3);
     transition: all 0.15s;
   }
-  .shop-tabs button:hover {
-    background: rgba(40, 70, 105, 0.85);
-    color: #fff;
-    border-color: var(--border-strong);
-  }
+  .shop-tabs button:hover { background: rgba(40, 70, 105, 0.85); color: #fff; border-color: var(--border-strong); }
   .shop-tabs button.active {
     background: rgba(40, 90, 140, 0.55);
     color: #fff;
@@ -775,6 +483,7 @@
     box-shadow: 0 0 18px rgba(80, 190, 255, 0.25);
   }
 
+  .shop-content { width: min(900px, 94vw); }
   .shop-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -782,9 +491,7 @@
   }
 
   .shop-item {
-    display: flex;
-    align-items: center;
-    gap: 14px;
+    display: flex; align-items: center; gap: 14px;
     padding: 14px 16px;
     border-radius: 12px;
     background: rgba(14, 24, 40, 0.8);
@@ -796,42 +503,15 @@
   .shop-item.owned { opacity: 0.7; }
   .shop-item.cant-afford { opacity: 0.65; }
 
-  .shop-icon {
-    font-size: 26px;
-    flex-shrink: 0;
-    width: 40px;
-    text-align: center;
-  }
+  .shop-icon { font-size: 26px; flex-shrink: 0; width: 40px; text-align: center; }
   .shop-info { flex: 1; min-width: 0; }
-  .shop-name {
-    font-size: 12px;
-    letter-spacing: 0.14em;
-    font-weight: 700;
-    color: var(--text-bright);
-    margin-bottom: 2px;
-  }
-  .shop-desc {
-    font-size: 9px;
-    letter-spacing: 0.04em;
-    color: #6f8ba6;
-    line-height: 1.4;
-    margin-bottom: 4px;
-  }
-  .shop-level {
-    font-size: 9px;
-    letter-spacing: 0.14em;
-    color: var(--accent);
-    margin-bottom: 2px;
-  }
-  .shop-effect {
-    font-size: 9px;
-    letter-spacing: 0.06em;
-    color: var(--green);
-  }
+  .shop-name { font-size: 12px; letter-spacing: 0.14em; font-weight: 700; color: var(--text-bright); margin-bottom: 2px; }
+  .shop-desc { font-size: 9px; letter-spacing: 0.04em; color: #6f8ba6; line-height: 1.4; margin-bottom: 4px; }
+  .shop-level { font-size: 9px; letter-spacing: 0.14em; color: var(--accent); margin-bottom: 2px; }
+  .shop-effect { font-size: 9px; letter-spacing: 0.06em; color: var(--green); }
 
   .shop-buy {
-    font-size: 10px;
-    font-weight: 700;
+    font-size: 10px; font-weight: 700;
     letter-spacing: 0.12em;
     padding: 10px 12px;
     border-radius: 8px;
@@ -842,33 +522,16 @@
     flex-shrink: 0;
     min-width: 74px;
   }
-  .shop-buy:hover {
-    background: linear-gradient(180deg, #ffe08a, #ffc062);
-    transform: translateY(-1px);
-  }
+  .shop-buy:hover { background: linear-gradient(180deg, #ffe08a, #ffc062); transform: translateY(-1px); }
   .shop-buy:active { transform: scale(0.95); }
-  .shop-buy:disabled,
-  .shop-buy.owned-btn {
+  .shop-buy:disabled, .shop-buy.owned-btn {
     background: rgba(40, 60, 80, 0.6);
     color: #6f8ba6;
     cursor: default;
     pointer-events: none;
   }
-  .shop-buy:disabled:hover { transform: none; }
 
-  /* ============================================================
-     STATS-SCREEN
-     ============================================================ */
-  #statsScreen {
-    align-items: flex-start;
-    padding-top: 30px;
-    padding-bottom: 30px;
-  }
-
-  .stats-content {
-    width: min(720px, 94vw);
-  }
-
+  .stats-content { width: min(720px, 94vw); }
   .stats-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -882,15 +545,9 @@
     border: 1px solid rgba(80, 140, 200, 0.22);
     text-align: center;
   }
-  .stat-box .sb-label {
-    font-size: 9px;
-    letter-spacing: 0.2em;
-    color: var(--dim);
-    margin-bottom: 5px;
-  }
+  .stat-box .sb-label { font-size: 9px; letter-spacing: 0.2em; color: var(--dim); margin-bottom: 5px; }
   .stat-box .sb-value {
-    font-size: 20px;
-    font-weight: 700;
+    font-size: 20px; font-weight: 700;
     color: var(--text-bright);
     font-variant-numeric: tabular-nums;
     text-shadow: 0 0 14px rgba(90, 180, 255, 0.4);
@@ -903,9 +560,7 @@
     gap: 10px;
   }
   .achv {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    display: flex; align-items: center; gap: 12px;
     padding: 12px 14px;
     border-radius: 10px;
     background: rgba(14, 24, 40, 0.7);
@@ -917,74 +572,29 @@
     border-color: rgba(60, 230, 150, 0.4);
     background: rgba(20, 40, 30, 0.5);
   }
-  .achv .achv-icon {
-    font-size: 22px;
-    flex-shrink: 0;
-    filter: grayscale(1);
-    opacity: 0.4;
-  }
+  .achv .achv-icon { font-size: 22px; flex-shrink: 0; filter: grayscale(1); opacity: 0.4; }
   .achv.unlocked .achv-icon { filter: none; opacity: 1; }
   .achv .achv-info { flex: 1; min-width: 0; }
-  .achv .achv-name {
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    font-weight: 700;
-    color: #8aa8c4;
-    margin-bottom: 2px;
-  }
+  .achv .achv-name { font-size: 11px; letter-spacing: 0.12em; font-weight: 700; color: #8aa8c4; margin-bottom: 2px; }
   .achv.unlocked .achv-name { color: var(--text-bright); }
-  .achv .achv-desc {
-    font-size: 9px;
-    letter-spacing: 0.04em;
-    color: #5a7a96;
-    line-height: 1.4;
-  }
+  .achv .achv-desc { font-size: 9px; letter-spacing: 0.04em; color: #5a7a96; line-height: 1.4; }
   .achv.unlocked .achv-desc { color: #7fa8c0; }
-  .achv .achv-reward {
-    font-size: 9px;
-    letter-spacing: 0.1em;
-    color: var(--gold);
-    white-space: nowrap;
-  }
+  .achv .achv-reward { font-size: 9px; letter-spacing: 0.1em; color: var(--gold); white-space: nowrap; }
 
-  /* ============================================================
-     SETTINGS-SCREEN
-     ============================================================ */
-  #settingsScreen {
-    align-items: flex-start;
-    padding-top: 30px;
-    padding-bottom: 30px;
-  }
-
-  .settings-content {
-    width: min(520px, 94vw);
-  }
-
+  .settings-content { width: min(520px, 94vw); }
   .setting-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    display: flex; align-items: center; justify-content: space-between;
     padding: 14px 18px;
     margin-bottom: 10px;
     border-radius: 12px;
     background: rgba(14, 24, 40, 0.8);
     border: 1px solid rgba(80, 140, 200, 0.22);
   }
-  .setting-row .sr-label {
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    color: var(--text-bright);
-  }
-  .setting-row .sr-desc {
-    font-size: 9px;
-    letter-spacing: 0.04em;
-    color: #6f8ba6;
-    margin-top: 3px;
-  }
+  .setting-row .sr-label { font-size: 11px; letter-spacing: 0.14em; color: var(--text-bright); }
+  .setting-row .sr-desc { font-size: 9px; letter-spacing: 0.04em; color: #6f8ba6; margin-top: 3px; }
   .toggle {
     position: relative;
-    width: 48px;
-    height: 26px;
+    width: 48px; height: 26px;
     border-radius: 13px;
     background: rgba(60, 90, 130, 0.4);
     border: 1px solid rgba(90, 140, 200, 0.3);
@@ -995,28 +605,18 @@
   .toggle::after {
     content: '';
     position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 20px;
-    height: 20px;
+    top: 2px; left: 2px;
+    width: 20px; height: 20px;
     border-radius: 50%;
     background: #8aa8c4;
     transition: all 0.2s;
   }
-  .toggle.on {
-    background: rgba(40, 140, 220, 0.6);
-    border-color: var(--accent);
-  }
-  .toggle.on::after {
-    left: 24px;
-    background: var(--accent);
-    box-shadow: 0 0 12px rgba(120, 220, 255, 0.8);
-  }
+  .toggle.on { background: rgba(40, 140, 220, 0.6); border-color: var(--accent); }
+  .toggle.on::after { left: 24px; background: var(--accent); box-shadow: 0 0 12px rgba(120, 220, 255, 0.8); }
 
   .danger-btn {
     width: 100%;
-    font-size: 11px;
-    letter-spacing: 0.18em;
+    font-size: 11px; letter-spacing: 0.18em;
     padding: 13px;
     border-radius: 10px;
     color: var(--warn);
@@ -1031,21 +631,15 @@
     color: #ff8870;
   }
 
-  /* ============================================================
-     PAUSE / GAME-OVER / NOTIFICATION
-     ============================================================ */
   .notification {
-    position: fixed;
-    top: 80px;
-    left: 50%;
+    position: fixed; top: 80px; left: 50%;
     transform: translateX(-50%);
     padding: 12px 22px;
     border-radius: 12px;
     background: rgba(10, 20, 34, 0.92);
     border: 1px solid rgba(120, 190, 255, 0.5);
     box-shadow: 0 0 30px rgba(60, 160, 255, 0.35);
-    font-size: 11px;
-    letter-spacing: 0.14em;
+    font-size: 11px; letter-spacing: 0.14em;
     color: var(--text-bright);
     z-index: 60;
     opacity: 0;
@@ -1054,23 +648,14 @@
     text-align: center;
     max-width: 90vw;
   }
-  .notification.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
+  .notification.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  /* ============================================================
-     RESPONSIVE
-     ============================================================ */
   @media (max-width: 700px) {
     .hud-tc { width: 52vw; top: 62px; }
     .value { font-size: 20px; }
     .hud-tr { top: 10px; right: 10px; }
     .hud-tr button { width: 36px; height: 36px; font-size: 13px; }
     #hint { top: 96px; font-size: 9px; }
-    .submenu { grid-template-columns: repeat(4, 1fr); }
-    .submenu button { font-size: 9px; padding: 10px 4px; }
-    .submenu button .sm-icon { font-size: 16px; }
   }
   @media (max-width: 560px) {
     .mode-cards { grid-template-columns: 1fr; }
@@ -1096,9 +681,6 @@
 
 <canvas id="game"></canvas>
 
-<!-- ============================================================
-     HUD
-     ============================================================ -->
 <div id="hud" class="hidden">
   <div class="hud-tl">
     <div class="label">SCORE</div>
@@ -1132,9 +714,6 @@
   <div id="worldTag">—</div>
 </div>
 
-<!-- ============================================================
-     HAUPTMENÜ
-     ============================================================ -->
 <div id="menuScreen" class="screen">
   <div class="menu-inner">
     <h1>ROCHE SKIMMER</h1>
@@ -1175,22 +754,10 @@
     <button id="startBtn" class="play-btn" disabled>START</button>
 
     <div class="submenu">
-      <button id="openWorldsBtn">
-        <span class="sm-icon">🌌</span>
-        WELTEN
-      </button>
-      <button id="openShopBtn">
-        <span class="sm-icon">🛒</span>
-        SHOP
-      </button>
-      <button id="openStatsBtn">
-        <span class="sm-icon">📊</span>
-        STATS
-      </button>
-      <button id="openSettingsBtn">
-        <span class="sm-icon">⚙️</span>
-        OPTIONEN
-      </button>
+      <button id="openWorldsBtn"><span class="sm-icon">🌌</span>WELTEN</button>
+      <button id="openShopBtn"><span class="sm-icon">🛒</span>SHOP</button>
+      <button id="openStatsBtn"><span class="sm-icon">📊</span>STATS</button>
+      <button id="openSettingsBtn"><span class="sm-icon">⚙️</span>OPTIONEN</button>
     </div>
 
     <div class="menu-stats">
@@ -1199,9 +766,6 @@
   </div>
 </div>
 
-<!-- ============================================================
-     WELTEN-SCREEN
-     ============================================================ -->
 <div id="worldsScreen" class="screen hidden">
   <div style="width:100%;display:flex;flex-direction:column;align-items:center;">
     <div class="screen-header">
@@ -1212,9 +776,6 @@
   </div>
 </div>
 
-<!-- ============================================================
-     SHOP-SCREEN
-     ============================================================ -->
 <div id="shopScreen" class="screen hidden">
   <div style="width:100%;display:flex;flex-direction:column;align-items:center;">
     <div class="screen-header">
@@ -1240,9 +801,6 @@
   </div>
 </div>
 
-<!-- ============================================================
-     STATS-SCREEN
-     ============================================================ -->
 <div id="statsScreen" class="screen hidden">
   <div style="width:100%;display:flex;flex-direction:column;align-items:center;">
     <div class="screen-header">
@@ -1258,9 +816,6 @@
   </div>
 </div>
 
-<!-- ============================================================
-     SETTINGS-SCREEN
-     ============================================================ -->
 <div id="settingsScreen" class="screen hidden">
   <div style="width:100%;display:flex;flex-direction:column;align-items:center;">
     <div class="screen-header">
@@ -1306,9 +861,6 @@
   </div>
 </div>
 
-<!-- ============================================================
-     PAUSE-SCREEN
-     ============================================================ -->
 <div id="pauseScreen" class="screen hidden">
   <div class="panel">
     <h1 style="color:#7fe3ff;text-shadow:0 0 24px rgba(80,190,255,0.7)">PAUSE</h1>
@@ -1321,9 +873,6 @@
   </div>
 </div>
 
-<!-- ============================================================
-     GAME-OVER-SCREEN
-     ============================================================ -->
 <div id="overScreen" class="screen hidden">
   <div class="panel">
     <h1>SONDE ZERSTÖRT</h1>
@@ -1348,9 +897,6 @@
   </div>
 </div>
 
-<!-- ============================================================
-     NOTIFICATION
-     ============================================================ -->
 <div id="notification" class="notification"></div>
 
 <script>
@@ -1368,7 +914,6 @@ const dist2 = (ax, ay, bx, by) => {
   const dx = bx - ax, dy = by - ay;
   return dx * dx + dy * dy;
 };
-const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, by - ay);
 
 function hexToRgba(hex, a) {
   const h = hex.replace('#', '');
@@ -1376,7 +921,6 @@ function hexToRgba(hex, a) {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }
 
-/* Deterministischer PRNG (mulberry32) */
 function mulberry32(a) {
   return function () {
     a |= 0;
@@ -1388,26 +932,46 @@ function mulberry32(a) {
 }
 
 /* ================================================================
-   1) KONFIGURATION
+   1) KONFIGURATION (deutlich härter als vorher)
    ================================================================ */
 const CFG = {
   FIXED_DT: 1 / 240,
   MAX_STEPS: 16,
-  SKIM_OUTER: 1.62,
-  BASE_THRUST: 300,
-  BASE_MAGNET: 310,
-  BASE_COLLECT: 30,
-  BASE_COMBO_TIMEOUT: 4.0,
+  SKIM_OUTER: 1.55,
+  BASE_THRUST: 260,
+  BASE_MAGNET: 200,
+  BASE_COLLECT: 26,
+  BASE_COMBO_TIMEOUT: 2.8,
   SOFTENING: 500,
   OVERDRIVE_MAX: 100,
   BASE_OVERDRIVE_TIME: 6.0,
-  FUEL_MAX: 100,
-  FUEL_THRUST_DRAIN: 10,
-  FUEL_REGEN: 30,
-  FUEL_CORE_GAIN: 15
+  FUEL_MAX: 80,
+  FUEL_THRUST_DRAIN: 12,
+  FUEL_REGEN: 15,
+  FUEL_CORE_GAIN: 12,
+
+  /* Scoring – stark reduziert */
+  SKIM_SCORE_RATE: 5,
+  CORE_SCORE_BASE: 35,
+  COMET_SCORE_BASE: 250,
+  OVERDRIVE_GAIN_SKIM: 12,
+  OVERDRIVE_GAIN_CORE: 4,
+  OVERDRIVE_GAIN_COMET: 15,
+
+  /* Anti-Farm: Körper-Heat */
+  SKIM_HEAT_RISE: 0.7,
+  SKIM_HEAT_DECAY: 0.2,
+  SKIM_TICK_BASE: 1.0,
+  SKIM_TICK_HEAT_PENALTY: 3.5,
+
+  /* Gezeiten-Stress */
+  TIDAL_BASE_RATE: 0.6,
+  TIDAL_DEEP_RATE: 7.0,
+  TIDAL_DECAY: 0.75
 };
 
-const TIERS = [1, 1, 2, 3, 5, 8, 12, 17, 24, 33, 45, 60, 80, 110, 150, 200];
+/* Kombo-Tiers: deutlich langsamer wachsend */
+const TIERS = [1, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 22, 26, 31, 37, 44, 52, 61, 72];
 
 /* ================================================================
    2) SAVE-SYSTEM
@@ -1431,7 +995,6 @@ function createDefaultSave() {
       totalSkims: 0,
       totalCores: 0,
       totalScore: 0,
-      totalPlaytime: 0,
       totalDeaths: 0,
       bestWorld: '',
       bestScore: 0
@@ -1454,7 +1017,6 @@ function loadSave() {
     if (!raw) return createDefaultSave();
     const parsed = JSON.parse(raw);
     const def = createDefaultSave();
-    /* Merge tief, damit neue Felder nicht fehlen */
     const merged = Object.assign({}, def, parsed);
     merged.settings = Object.assign({}, def.settings, parsed.settings || {});
     merged.stats = Object.assign({}, def.stats, parsed.stats || {});
@@ -1489,154 +1051,133 @@ function resetSave() {
 }
 
 /* ================================================================
-   3) SPIELDATEN: UPGRADES / SKINS / WORLDS / ACHIEVEMENTS
+   3) SPIELDATEN
    ================================================================ */
 
-/* --- Upgrades --- */
+/* --- Upgrades (Kosten ×2) --- */
 const UPGRADES = [
   {
-    id: 'hull',
-    name: 'Verstärkte Hülle',
+    id: 'hull', name: 'Verstärkte Hülle', icon: '🛡️',
     desc: 'Reduziert Gezeiten-Stress pro Stufe.',
-    icon: '🛡️',
     maxLevel: 5,
-    costs: [300, 600, 1200, 2400, 4800],
+    costs: [600, 1200, 2400, 4800, 9600],
     effectText: (lvl) => lvl === 0 ? 'Kein Bonus' : `-${lvl * 15}% Gezeiten-Stress`
   },
   {
-    id: 'thruster',
-    name: 'Ionen-Booster',
+    id: 'thruster', name: 'Ionen-Booster', icon: '🚀',
     desc: 'Erhöht die Schubkraft pro Stufe.',
-    icon: '🚀',
     maxLevel: 5,
-    costs: [400, 800, 1600, 3200, 6400],
+    costs: [800, 1600, 3200, 6400, 12800],
     effectText: (lvl) => lvl === 0 ? 'Kein Bonus' : `+${lvl * 20}% Schub`
   },
   {
-    id: 'magnet',
-    name: 'Magnetfeld',
+    id: 'magnet', name: 'Magnetfeld', icon: '🧲',
     desc: 'Erhöht die Sammelreichweite pro Stufe.',
-    icon: '🧲',
     maxLevel: 4,
-    costs: [500, 1000, 2000, 4000],
+    costs: [1000, 2000, 4000, 8000],
     effectText: (lvl) => lvl === 0 ? 'Kein Bonus' : `+${lvl * 25}% Reichweite`
   },
   {
-    id: 'overdrive',
-    name: 'Overdrive-Kapazität',
+    id: 'overdrive', name: 'Overdrive-Kapazität', icon: '⚡',
     desc: 'Verlängert die Overdrive-Dauer pro Stufe.',
-    icon: '⚡',
     maxLevel: 3,
-    costs: [800, 1600, 3200],
+    costs: [1600, 3200, 6400],
     effectText: (lvl) => lvl === 0 ? 'Kein Bonus' : `+${lvl * 1.5}s Overdrive`
   },
   {
-    id: 'combo',
-    name: 'Kombo-Stabilisator',
+    id: 'combo', name: 'Kombo-Stabilisator', icon: '🔥',
     desc: 'Verlängert die Kombo-Zeit pro Stufe.',
-    icon: '🔥',
     maxLevel: 3,
-    costs: [600, 1200, 2400],
-    effectText: (lvl) => lvl === 0 ? 'Kein Bonus' : `+${lvl * 0.6}s Kombo-Zeit`
+    costs: [1200, 2400, 4800],
+    effectText: (lvl) => lvl === 0 ? 'Kein Bonus' : `+${lvl * 0.5}s Kombo-Zeit`
   },
   {
-    id: 'fuel',
-    name: 'Treibstoff-Tank',
+    id: 'fuel', name: 'Treibstoff-Tank', icon: '⛽',
     desc: 'Erhöht die Tankkapazität pro Stufe.',
-    icon: '⛽',
     maxLevel: 3,
-    costs: [450, 900, 1800],
+    costs: [900, 1800, 3600],
     effectText: (lvl) => lvl === 0 ? 'Kein Bonus' : `+${lvl * 25}% Tank`
   }
 ];
 
-/* --- Skins --- */
+/* --- Skins: sehr unterschiedlich in Form, Farbe, Trail, Effekten --- */
 const SKINS = [
   {
     id: 'default',
     name: 'Standard',
-    desc: 'Die Standard-Sonde.',
+    desc: 'Pfeilförmige Sonde. Klassisch und schnell.',
     color: '#7fe3ff',
     accent: '#4fb8e8',
+    trailColor: '#7fe3ff',
+    trailWidth: 4,
+    trailAlpha: 0.45,
     cost: 0,
     defaultOwned: true
   },
   {
     id: 'plasma',
     name: 'Plasma',
-    desc: 'Rote Sonde mit heißem Glühen.',
+    desc: 'Breite Keil-Sonde mit pulsierendem Glühen und langem Flammenstrahl.',
     color: '#ff7a6b',
     accent: '#ff3d2e',
-    cost: 1500,
+    trailColor: '#ff9a4a',
+    trailWidth: 7,
+    trailAlpha: 0.6,
+    cost: 2000,
     defaultOwned: false
   },
   {
     id: 'void',
     name: 'Void',
-    desc: 'Violette Sonde aus dunkler Materie.',
+    desc: 'Orb-Sonde mit rotierenden Stacheln und dunkler Aura.',
     color: '#c08cff',
     accent: '#8a5cff',
-    cost: 4000,
+    trailColor: '#7a3cc0',
+    trailWidth: 5,
+    trailAlpha: 0.4,
+    cost: 5000,
     defaultOwned: false
   },
   {
     id: 'gold',
     name: 'Gold',
-    desc: 'Goldene Sonde mit edlem Glanz.',
+    desc: 'Facettierte Diamant-Sonde mit funkelnden Partikeln.',
     color: '#ffd166',
     accent: '#ffb14a',
-    cost: 8000,
+    trailColor: '#ffe08a',
+    trailWidth: 4,
+    trailAlpha: 0.55,
+    cost: 10000,
     defaultOwned: false
   },
   {
     id: 'spectral',
     name: 'Spectral',
-    desc: 'Grüne Sonde mit Geister-Energie.',
+    desc: 'Geisterhafte Sonde, die Nachbilder hinterlässt.',
     color: '#7fe3a0',
     accent: '#3fd67a',
-    cost: 15000,
+    trailColor: '#5fd68a',
+    trailWidth: 6,
+    trailAlpha: 0.35,
+    cost: 20000,
     defaultOwned: false
   }
 ];
 
-/* --- Consumables (pro Run) --- */
+/* --- Consumables --- */
 const CONSUMABLES = [
-  {
-    id: 'shield',
-    name: 'Schild',
-    desc: 'Absorbiert einen Crash pro Run.',
-    icon: '🛡️',
-    cost: 400
-  },
-  {
-    id: 'boost',
-    name: 'Start-Boost',
-    desc: 'Startet mit zusätzlicher Geschwindigkeit.',
-    icon: '💨',
-    cost: 250
-  },
-  {
-    id: 'magnetSurge',
-    name: 'Magnet-Impuls',
-    desc: 'Verdoppelt die Sammelreichweite für 15s.',
-    icon: '🧲',
-    cost: 350
-  },
-  {
-    id: 'fuelCell',
-    name: 'Notfall-Tank',
-    desc: 'Startet mit vollem Treibstoff.',
-    icon: '⛽',
-    cost: 200
-  }
+  { id: 'shield', name: 'Schild', desc: 'Absorbiert einen Crash pro Run.', icon: '🛡️', cost: 400 },
+  { id: 'boost', name: 'Start-Boost', desc: 'Startet mit zusätzlicher Geschwindigkeit.', icon: '💨', cost: 250 },
+  { id: 'magnetSurge', name: 'Magnet-Impuls', desc: 'Verdoppelt die Sammelreichweite für 15s.', icon: '🧲', cost: 350 },
+  { id: 'fuelCell', name: 'Notfall-Tank', desc: 'Startet mit vollem Treibstoff.', icon: '⛽', cost: 200 }
 ];
 
-/* --- Worlds --- */
+/* --- Welten: jede mit EIGENEN, unterschiedlichen Körpern --- */
 const WORLDS = [
   {
     id: 'aurelia',
     name: 'AURELIA SYSTEM',
-    desc: 'Ein ruhiges Grenzsystem mit drei Planeten und einem kleinen Schwarzen Loch.',
+    desc: 'Ruhiges Grenzsystem mit Ozeanwelt, Wüstenplanet, Mond und einem kleinen Schwarzen Loch.',
     icon: '🌍',
     difficulty: 1,
     scoreMult: 1,
@@ -1644,7 +1185,6 @@ const WORLDS = [
     unlockReq: 0,
     worldR: 6000,
     zoom: 0.55,
-    startX: 0, startY: 0, startVX: 70, startVY: -40,
     bgTop: '#0a1424', bgMid: '#060a14', bgBot: '#02030a',
     accent: '#49b0ff',
     nebulaColors: [
@@ -1654,24 +1194,48 @@ const WORLDS = [
       [30, 120, 140, 0.09]
     ],
     bodies: [
-      { kind: 'planet', name: 'Aurelia', x: -2200, y: 900, mu: 1.8e7, radius: 95, roche: 170, col: '#49b0ff', col2: '#0b2a4d', glow: '#2a86ff', seed: 1337 },
-      { kind: 'planet', name: 'Boreas', x: 2400, y: -1300, mu: 3.5e7, radius: 190, roche: 300, col: '#ffb14a', col2: '#4a2408', glow: '#ff8a1e', seed: 4242 },
-      { kind: 'moon', name: 'Vesta', x: 1600, y: 2000, mu: 8e6, radius: 48, roche: 100, col: '#7fe3a0', col2: '#0a2a1a', glow: '#3fd67a', seed: 777 },
-      { kind: 'hole', name: 'Nyx', x: -1200, y: -2600, mu: 1.5e7, radius: 24, roche: 125, col: '#b98cff', col2: '#0a0018', glow: '#8a5cff', seed: 9001 }
+      {
+        kind: 'planet', name: 'Aurelia',
+        x: -2200, y: 900, mu: 1.8e7, radius: 95, roche: 170,
+        col: '#3d8fd6', col2: '#052a52', glow: '#4fb8e8',
+        seed: 1337,
+        features: ['continents', 'clouds', 'polarcaps'],
+        landCol: 'rgba(80, 160, 90, 0.55)',
+        capCol: 'rgba(230, 250, 255, 0.85)'
+      },
+      {
+        kind: 'planet', name: 'Vesta',
+        x: 1600, y: 2000, mu: 8e6, radius: 48, roche: 100,
+        col: '#a8a8b8', col2: '#2a2a38', glow: '#8888a8',
+        seed: 777,
+        features: ['craters']
+      },
+      {
+        kind: 'planet', name: 'Dune',
+        x: 2400, y: -1300, mu: 1.5e7, radius: 110, roche: 190,
+        col: '#d68f4a', col2: '#4a2408', glow: '#ff8a1e',
+        seed: 4242,
+        features: ['dunes', 'clouds']
+      },
+      {
+        kind: 'hole', name: 'Nyx',
+        x: -1200, y: -2600, mu: 1.5e7, radius: 22, roche: 125,
+        col: '#b98cff', col2: '#0a0018', glow: '#8a5cff',
+        seed: 9001
+      }
     ]
   },
   {
     id: 'boreas',
     name: 'BOREAS GIANTS',
-    desc: 'Drei gewaltige Gasriesen mit Ringen dominieren dieses System.',
+    desc: 'Drei gewaltige Gasriesen mit Ringen, Stürmen und ihren Monden.',
     icon: '🪐',
     difficulty: 2,
-    scoreMult: 1.5,
+    scoreMult: 1.6,
     unlockType: 'score',
-    unlockReq: 3000,
+    unlockReq: 4000,
     worldR: 10000,
     zoom: 0.35,
-    startX: 0, startY: 0, startVX: 80, startVY: -50,
     bgTop: '#140a04', bgMid: '#0a0602', bgBot: '#030201',
     accent: '#ffb14a',
     nebulaColors: [
@@ -1681,25 +1245,70 @@ const WORLDS = [
       [40, 80, 120, 0.07]
     ],
     bodies: [
-      { kind: 'gas', name: 'Boreas', x: -3500, y: 1500, mu: 5e7, radius: 220, roche: 340, col: '#ffb14a', col2: '#4a2408', glow: '#ff8a1e', seed: 1111 },
-      { kind: 'gas', name: 'Hyperion', x: 3800, y: -2000, mu: 6e7, radius: 250, roche: 380, col: '#ffd166', col2: '#6a3a08', glow: '#ffb14a', seed: 2222 },
-      { kind: 'gas', name: 'Cronos', x: 0, y: -4000, mu: 4.5e7, radius: 200, roche: 320, col: '#ff8a5c', col2: '#4a1808', glow: '#ff6b3c', seed: 3333 },
-      { kind: 'moon', name: 'Tethys', x: -1800, y: 3200, mu: 1e7, radius: 55, roche: 110, col: '#7fe3a0', col2: '#0a2a1a', glow: '#3fd67a', seed: 4444 },
-      { kind: 'moon', name: 'Rhea', x: 3200, y: 2400, mu: 1.2e7, radius: 60, roche: 120, col: '#8fd6ff', col2: '#0a1a2a', glow: '#4fa8e8', seed: 5555 }
+      {
+        kind: 'planet', name: 'Boreas',
+        x: -3500, y: 1500, mu: 5e7, radius: 220, roche: 340,
+        col: '#ffb14a', col2: '#4a2408', glow: '#ff8a1e',
+        seed: 1111,
+        features: ['bands', 'storms', 'rings'],
+        bandCol1: 'rgba(255, 225, 170, 0.16)',
+        bandCol2: 'rgba(110, 55, 15, 0.22)',
+        stormCol: 'rgba(200, 80, 40, 0.65)',
+        stormCol2: 'rgba(240, 120, 60, 0.5)',
+        ringCol: 'rgba(255, 214, 160,',
+        ringOuter: 2.2, ringFlatten: 0.22, ringTilt: -0.35, ringLayers: 4
+      },
+      {
+        kind: 'planet', name: 'Hyperion',
+        x: 3800, y: -2000, mu: 6e7, radius: 250, roche: 380,
+        col: '#8fd6ff', col2: '#0a2a4a', glow: '#4fa8e8',
+        seed: 2222,
+        features: ['bands', 'rings'],
+        bandCol1: 'rgba(200, 240, 255, 0.14)',
+        bandCol2: 'rgba(40, 90, 140, 0.20)',
+        ringCol: 'rgba(180, 220, 255,',
+        ringOuter: 1.9, ringFlatten: 0.25, ringTilt: 0.42, ringLayers: 3
+      },
+      {
+        kind: 'planet', name: 'Cronos',
+        x: 0, y: -4000, mu: 4.5e7, radius: 200, roche: 320,
+        col: '#ff6b4a', col2: '#4a1008', glow: '#ff4d2e',
+        seed: 3333,
+        features: ['bands', 'storms'],
+        bandCol1: 'rgba(255, 150, 120, 0.18)',
+        bandCol2: 'rgba(140, 30, 10, 0.25)',
+        stormCol: 'rgba(255, 200, 100, 0.65)',
+        stormCol2: 'rgba(255, 140, 60, 0.5)'
+      },
+      {
+        kind: 'planet', name: 'Rhea',
+        x: 3200, y: 2400, mu: 1.2e7, radius: 60, roche: 120,
+        col: '#e0f0ff', col2: '#2a4a6a', glow: '#7fc0ff',
+        seed: 5555,
+        features: ['cracks', 'polarcaps'],
+        crackCol: 'rgba(120, 200, 255, 0.7)',
+        capCol: 'rgba(255, 255, 255, 0.9)'
+      },
+      {
+        kind: 'planet', name: 'Tethys',
+        x: -1800, y: 3200, mu: 1e7, radius: 55, roche: 110,
+        col: '#8a8a9a', col2: '#2a2a3a', glow: '#6a6a8a',
+        seed: 4444,
+        features: ['craters', 'polarcaps']
+      }
     ]
   },
   {
     id: 'nyx',
     name: 'NYX RIFT',
-    desc: 'Schwarze Löcher und ein Neutronenstern machen diesen Ort extrem gefährlich.',
+    desc: 'Zwei Schwarze Löcher, ein Pulsar und drei extreme Planeten. Sehr gefährlich.',
     icon: '🕳️',
     difficulty: 3,
-    scoreMult: 2.5,
+    scoreMult: 2.6,
     unlockType: 'score',
-    unlockReq: 12000,
+    unlockReq: 15000,
     worldR: 12000,
     zoom: 0.30,
-    startX: 0, startY: 0, startVX: 90, startVY: -60,
     bgTop: '#0a0618', bgMid: '#060410', bgBot: '#020108',
     accent: '#b98cff',
     nebulaColors: [
@@ -1709,25 +1318,61 @@ const WORLDS = [
       [40, 60, 160, 0.09]
     ],
     bodies: [
-      { kind: 'hole', name: 'Nyx Major', x: -4500, y: -2000, mu: 3e7, radius: 28, roche: 140, col: '#b98cff', col2: '#0a0018', glow: '#8a5cff', seed: 6666 },
-      { kind: 'hole', name: 'Nyx Minor', x: 4500, y: 2500, mu: 3.5e7, radius: 30, roche: 150, col: '#c08cff', col2: '#0a0018', glow: '#9a6cff', seed: 7777 },
-      { kind: 'neutron', name: 'Pulsar', x: 0, y: -5000, mu: 2.5e7, radius: 14, roche: 90, col: '#eaf6ff', col2: '#0a1a2a', glow: '#cfe9ff', seed: 8888 },
-      { kind: 'planet', name: 'Erebos', x: -2000, y: 3500, mu: 1.5e7, radius: 110, roche: 190, col: '#49b0ff', col2: '#0b2a4d', glow: '#2a86ff', seed: 9999 },
-      { kind: 'planet', name: 'Thanatos', x: 3000, y: -3000, mu: 1.8e7, radius: 120, roche: 200, col: '#ff5a3c', col2: '#4a1008', glow: '#ff4d2e', seed: 1010 }
+      {
+        kind: 'hole', name: 'Nyx Major',
+        x: -4500, y: -2000, mu: 3e7, radius: 28, roche: 140,
+        col: '#b98cff', col2: '#0a0018', glow: '#8a5cff',
+        seed: 6666
+      },
+      {
+        kind: 'hole', name: 'Nyx Minor',
+        x: 4500, y: 2500, mu: 3.5e7, radius: 30, roche: 150,
+        col: '#c08cff', col2: '#0a0018', glow: '#9a6cff',
+        seed: 7777
+      },
+      {
+        kind: 'neutron', name: 'Pulsar',
+        x: 0, y: -5000, mu: 2.5e7, radius: 14, roche: 90,
+        col: '#eaf6ff', col2: '#0a1a2a', glow: '#cfe9ff',
+        seed: 8888
+      },
+      {
+        kind: 'planet', name: 'Erebos',
+        x: -2000, y: 3500, mu: 1.5e7, radius: 110, roche: 190,
+        col: '#5a2a1a', col2: '#1a0808', glow: '#ff4d1e',
+        seed: 9999,
+        features: ['cracks', 'polarcaps'],
+        crackCol: 'rgba(255, 120, 40, 0.9)'
+      },
+      {
+        kind: 'planet', name: 'Thanatos',
+        x: 3000, y: -3000, mu: 1.8e7, radius: 120, roche: 200,
+        col: '#c8e8ff', col2: '#1a3a5a', glow: '#7fc8ff',
+        seed: 1010,
+        features: ['cracks', 'polarcaps'],
+        crackCol: 'rgba(100, 180, 255, 0.7)',
+        capCol: 'rgba(255, 255, 255, 0.95)'
+      },
+      {
+        kind: 'planet', name: 'Miasma',
+        x: -3500, y: 4000, mu: 1.4e7, radius: 100, roche: 180,
+        col: '#7fa85a', col2: '#1a2a08', glow: '#a0e050',
+        seed: 1313,
+        features: ['bubbles', 'clouds']
+      }
     ]
   },
   {
     id: 'helios',
     name: 'HELIOS CORE',
-    desc: 'Ein supermassives Schwarzes Loch im Zentrum fordert alles.',
+    desc: 'Ein supermassives Schwarzes Loch, ein Stern und sechs extreme Welten.',
     icon: '☀️',
     difficulty: 4,
     scoreMult: 4,
     unlockType: 'score',
-    unlockReq: 30000,
+    unlockReq: 40000,
     worldR: 14000,
     zoom: 0.25,
-    startX: 0, startY: 0, startVX: 100, startVY: -70,
     bgTop: '#140a04', bgMid: '#0a0602', bgBot: '#030201',
     accent: '#ffd166',
     nebulaColors: [
@@ -1737,12 +1382,60 @@ const WORLDS = [
       [80, 40, 120, 0.08]
     ],
     bodies: [
-      { kind: 'smbh', name: 'Helios', x: 0, y: 0, mu: 8e7, radius: 45, roche: 250, col: '#ffd166', col2: '#4a2008', glow: '#ffb14a', seed: 1212 },
-      { kind: 'planet', name: 'Pyra', x: -6000, y: 2000, mu: 2.5e7, radius: 140, roche: 230, col: '#ff8a5c', col2: '#4a1808', glow: '#ff6b3c', seed: 1313 },
-      { kind: 'planet', name: 'Cinder', x: 6000, y: -2500, mu: 2.8e7, radius: 150, roche: 240, col: '#ffb14a', col2: '#4a2408', glow: '#ff8a1e', seed: 1414 },
-      { kind: 'planet', name: 'Ash', x: -2000, y: -6000, mu: 2.2e7, radius: 130, roche: 220, col: '#49b0ff', col2: '#0b2a4d', glow: '#2a86ff', seed: 1515 },
-      { kind: 'planet', name: 'Ember', x: 3000, y: 6000, mu: 2.4e7, radius: 135, roche: 225, col: '#7fe3a0', col2: '#0a2a1a', glow: '#3fd67a', seed: 1616 },
-      { kind: 'moon', name: 'Spark', x: -7000, y: -3500, mu: 9e6, radius: 50, roche: 105, col: '#ffd166', col2: '#4a3a08', glow: '#ffb14a', seed: 1717 }
+      {
+        kind: 'smbh', name: 'Helios',
+        x: 0, y: 0, mu: 8e7, radius: 45, roche: 250,
+        col: '#ffd166', col2: '#4a2008', glow: '#ffb14a',
+        seed: 1212
+      },
+      {
+        kind: 'star', name: 'Sol',
+        x: -6000, y: -2000, mu: 4e7, radius: 140, roche: 240,
+        col: '#fffbdc', col2: '#4a3a08', glow: '#ffd166',
+        seed: 2020
+      },
+      {
+        kind: 'planet', name: 'Pyra',
+        x: -2000, y: 4000, mu: 2.5e7, radius: 140, roche: 230,
+        col: '#3a1a0a', col2: '#0a0404', glow: '#ff3d1e',
+        seed: 1515,
+        features: ['cracks', 'polarcaps'],
+        crackCol: 'rgba(255, 180, 60, 0.9)'
+      },
+      {
+        kind: 'planet', name: 'Cinder',
+        x: 6000, y: -2500, mu: 2.8e7, radius: 150, roche: 240,
+        col: '#e0a050', col2: '#4a2408', glow: '#ffa030',
+        seed: 1616,
+        features: ['dunes', 'clouds', 'polarcaps']
+      },
+      {
+        kind: 'planet', name: 'Frost',
+        x: 3000, y: 6000, mu: 2.2e7, radius: 130, roche: 220,
+        col: '#d8e8ff', col2: '#1a2a4a', glow: '#8fc8ff',
+        seed: 1717,
+        features: ['cracks', 'polarcaps', 'clouds'],
+        crackCol: 'rgba(180, 220, 255, 0.7)',
+        capCol: 'rgba(255, 255, 255, 0.95)'
+      },
+      {
+        kind: 'planet', name: 'Dusk',
+        x: -5000, y: 5000, mu: 3e7, radius: 160, roche: 250,
+        col: '#5a2a20', col2: '#1a0808', glow: '#3a1508',
+        seed: 1818,
+        features: ['bands', 'storms'],
+        bandCol1: 'rgba(180, 80, 50, 0.20)',
+        bandCol2: 'rgba(80, 20, 10, 0.30)',
+        stormCol: 'rgba(200, 100, 60, 0.5)',
+        stormCol2: 'rgba(150, 60, 30, 0.4)'
+      },
+      {
+        kind: 'planet', name: 'Spark',
+        x: 5000, y: -5000, mu: 9e6, radius: 50, roche: 105,
+        col: '#ffd166', col2: '#4a3a08', glow: '#ffb14a',
+        seed: 1919,
+        features: ['craters']
+      }
     ]
   }
 ];
@@ -1753,9 +1446,9 @@ const ACHIEVEMENTS = [
   { id: 'combo_5', name: 'Kombo ×5', desc: 'Erreiche eine Kombo von ×5.', icon: '🔥', reward: 200, check: (s) => s.bestCombo >= 5 },
   { id: 'combo_10', name: 'Kombo ×10', desc: 'Erreiche eine Kombo von ×10.', icon: '🔥🔥', reward: 500, check: (s) => s.bestCombo >= 10 },
   { id: 'combo_25', name: 'Kombo ×25', desc: 'Erreiche eine Kombo von ×25.', icon: '🔥🔥🔥', reward: 1500, check: (s) => s.bestCombo >= 25 },
-  { id: 'score_5k', name: '5000 Punkte', desc: 'Erreiche 5000 Punkte in einem Run.', icon: '⭐', reward: 300, check: (s) => s.bestScore >= 5000 },
-  { id: 'score_20k', name: '20000 Punkte', desc: 'Erreiche 20000 Punkte in einem Run.', icon: '🌟', reward: 1000, check: (s) => s.bestScore >= 20000 },
-  { id: 'score_50k', name: '50000 Punkte', desc: 'Erreiche 50000 Punkte in einem Run.', icon: '💫', reward: 3000, check: (s) => s.bestScore >= 50000 },
+  { id: 'score_2k', name: '2000 Punkte', desc: 'Erreiche 2000 Punkte in einem Run.', icon: '⭐', reward: 300, check: (s) => s.bestScore >= 2000 },
+  { id: 'score_10k', name: '10000 Punkte', desc: 'Erreiche 10000 Punkte in einem Run.', icon: '🌟', reward: 1000, check: (s) => s.bestScore >= 10000 },
+  { id: 'score_30k', name: '30000 Punkte', desc: 'Erreiche 30000 Punkte in einem Run.', icon: '💫', reward: 3000, check: (s) => s.bestScore >= 30000 },
   { id: 'skims_10', name: '10 Skims', desc: 'Führe 10 Skims insgesamt aus.', icon: '🎯', reward: 150, check: (s) => s.totalSkims >= 10 },
   { id: 'skims_50', name: '50 Skims', desc: 'Führe 50 Skims insgesamt aus.', icon: '🎯🎯', reward: 600, check: (s) => s.totalSkims >= 50 },
   { id: 'skims_200', name: '200 Skims', desc: 'Führe 200 Skims insgesamt aus.', icon: '🎯🎯🎯', reward: 2500, check: (s) => s.totalSkims >= 200 },
@@ -1763,9 +1456,9 @@ const ACHIEVEMENTS = [
   { id: 'cores_1000', name: '1000 Kerne', desc: 'Sammle 1000 Anomalie-Kerne.', icon: '💎💎', reward: 3000, check: (s) => s.totalCores >= 1000 },
   { id: 'runs_10', name: '10 Runs', desc: 'Starte 10 Runs.', icon: '🏁', reward: 200, check: (s) => s.totalRuns >= 10 },
   { id: 'runs_50', name: '50 Runs', desc: 'Starte 50 Runs.', icon: '🏁🏁', reward: 1000, check: (s) => s.totalRuns >= 50 },
-  { id: 'world_boreas', name: 'Boreas erreicht', desc: 'Schalte das Boreas-System frei.', icon: '🪐', reward: 500, check: (s) => SAVE.worlds.includes('boreas') },
-  { id: 'world_nyx', name: 'Nyx erreicht', desc: 'Schalte den Nyx-Rift frei.', icon: '🕳️', reward: 1500, check: (s) => SAVE.worlds.includes('nyx') },
-  { id: 'world_helios', name: 'Helios erreicht', desc: 'Schalte den Helios-Core frei.', icon: '☀️', reward: 5000, check: (s) => SAVE.worlds.includes('helios') }
+  { id: 'world_boreas', name: 'Boreas erreicht', desc: 'Schalte das Boreas-System frei.', icon: '🪐', reward: 500, check: () => SAVE.worlds.includes('boreas') },
+  { id: 'world_nyx', name: 'Nyx erreicht', desc: 'Schalte den Nyx-Rift frei.', icon: '🕳️', reward: 1500, check: () => SAVE.worlds.includes('nyx') },
+  { id: 'world_helios', name: 'Helios erreicht', desc: 'Schalte den Helios-Core frei.', icon: '☀️', reward: 5000, check: () => SAVE.worlds.includes('helios') }
 ];
 
 /* ================================================================
@@ -1948,71 +1641,46 @@ function initAudio() {
   AudioSys.master.gain.value = AudioSys.muted ? 0 : 0.5;
   AudioSys.master.connect(ac.destination);
 
-  /* Rausch-Buffer */
   const len = Math.floor(ac.sampleRate * 2);
   const buf = ac.createBuffer(1, len, ac.sampleRate);
   const data = buf.getChannelData(0);
   for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
 
-  /* Schub-Rauschen */
   const src = ac.createBufferSource();
-  src.buffer = buf;
-  src.loop = true;
+  src.buffer = buf; src.loop = true;
   const tf = ac.createBiquadFilter();
-  tf.type = 'lowpass';
-  tf.frequency.value = 380;
-  tf.Q.value = 0.9;
-  const tg = ac.createGain();
-  tg.gain.value = 0;
-  src.connect(tf);
-  tf.connect(tg);
-  tg.connect(AudioSys.master);
+  tf.type = 'lowpass'; tf.frequency.value = 380; tf.Q.value = 0.9;
+  const tg = ac.createGain(); tg.gain.value = 0;
+  src.connect(tf); tf.connect(tg); tg.connect(AudioSys.master);
   src.start();
   AudioSys.thrustGain = tg;
   AudioSys.thrustFilter = tf;
 
-  /* Skim-Summen */
   const hum = ac.createOscillator();
-  hum.type = 'sawtooth';
-  hum.frequency.value = 70;
+  hum.type = 'sawtooth'; hum.frequency.value = 70;
   const hf = ac.createBiquadFilter();
-  hf.type = 'bandpass';
-  hf.frequency.value = 160;
-  hf.Q.value = 8;
-  const hg = ac.createGain();
-  hg.gain.value = 0;
-  hum.connect(hf);
-  hf.connect(hg);
-  hg.connect(AudioSys.master);
+  hf.type = 'bandpass'; hf.frequency.value = 160; hf.Q.value = 8;
+  const hg = ac.createGain(); hg.gain.value = 0;
+  hum.connect(hf); hf.connect(hg); hg.connect(AudioSys.master);
   hum.start();
   AudioSys.humOsc = hum;
   AudioSys.humGain = hg;
   AudioSys.humFilter = hf;
 
-  /* Gezeiten-Warnung */
   const wo = ac.createOscillator();
-  wo.type = 'square';
-  wo.frequency.value = 52;
-  const wg = ac.createGain();
-  wg.gain.value = 0;
-  wo.connect(wg);
-  wg.connect(AudioSys.master);
+  wo.type = 'square'; wo.frequency.value = 52;
+  const wg = ac.createGain(); wg.gain.value = 0;
+  wo.connect(wg); wg.connect(AudioSys.master);
   wo.start();
   AudioSys.warnOsc = wo;
   AudioSys.warnGain = wg;
 
-  /* Ambient-Drone */
   const ao = ac.createOscillator();
-  ao.type = 'sine';
-  ao.frequency.value = 55;
+  ao.type = 'sine'; ao.frequency.value = 55;
   const af = ac.createBiquadFilter();
-  af.type = 'lowpass';
-  af.frequency.value = 200;
-  const ag = ac.createGain();
-  ag.gain.value = 0.04;
-  ao.connect(af);
-  af.connect(ag);
-  ag.connect(AudioSys.master);
+  af.type = 'lowpass'; af.frequency.value = 200;
+  const ag = ac.createGain(); ag.gain.value = 0.04;
+  ao.connect(af); af.connect(ag); ag.connect(AudioSys.master);
   ao.start();
   AudioSys.ambientOsc = ao;
   AudioSys.ambientGain = ag;
@@ -2057,10 +1725,8 @@ function playClick() {
   o.frequency.exponentialRampToValueAtTime(400, t + 0.04);
   g.gain.setValueAtTime(0.06, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
-  o.connect(g);
-  g.connect(AudioSys.master);
-  o.start(t);
-  o.stop(t + 0.07);
+  o.connect(g); g.connect(AudioSys.master);
+  o.start(t); o.stop(t + 0.07);
 }
 
 function playPop(pitch) {
@@ -2074,10 +1740,8 @@ function playPop(pitch) {
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(0.24, t + 0.012);
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
-  o.connect(g);
-  g.connect(AudioSys.master);
-  o.start(t);
-  o.stop(t + 0.3);
+  o.connect(g); g.connect(AudioSys.master);
+  o.start(t); o.stop(t + 0.3);
 }
 
 function playCrash() {
@@ -2099,9 +1763,7 @@ function playCrash() {
   const g = ac.createGain();
   g.gain.setValueAtTime(0.55, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
-  src.connect(f);
-  f.connect(g);
-  g.connect(AudioSys.master);
+  src.connect(f); f.connect(g); g.connect(AudioSys.master);
   src.start(t);
 
   const o = ac.createOscillator();
@@ -2111,10 +1773,8 @@ function playCrash() {
   o.frequency.exponentialRampToValueAtTime(24, t + 0.85);
   og.gain.setValueAtTime(0.5, t);
   og.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
-  o.connect(og);
-  og.connect(AudioSys.master);
-  o.start(t);
-  o.stop(t + 0.95);
+  o.connect(og); og.connect(AudioSys.master);
+  o.start(t); o.stop(t + 0.95);
 }
 
 function playOverdrive() {
@@ -2129,10 +1789,8 @@ function playOverdrive() {
     g.gain.setValueAtTime(0.0001, t + i * 0.05);
     g.gain.exponentialRampToValueAtTime(0.14, t + 0.06 + i * 0.05);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.75 + i * 0.05);
-    o.connect(g);
-    g.connect(AudioSys.master);
-    o.start(t + i * 0.05);
-    o.stop(t + 0.85 + i * 0.05);
+    o.connect(g); g.connect(AudioSys.master);
+    o.start(t + i * 0.05); o.stop(t + 0.85 + i * 0.05);
   });
 }
 
@@ -2147,10 +1805,8 @@ function playPurchase() {
     g.gain.setValueAtTime(0.0001, t + i * 0.04);
     g.gain.exponentialRampToValueAtTime(0.12, t + 0.05 + i * 0.04);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22 + i * 0.04);
-    o.connect(g);
-    g.connect(AudioSys.master);
-    o.start(t + i * 0.04);
-    o.stop(t + 0.28 + i * 0.04);
+    o.connect(g); g.connect(AudioSys.master);
+    o.start(t + i * 0.04); o.stop(t + 0.28 + i * 0.04);
   });
 }
 
@@ -2165,20 +1821,19 @@ function playAchievement() {
     g.gain.setValueAtTime(0.0001, t + i * 0.06);
     g.gain.exponentialRampToValueAtTime(0.14, t + 0.07 + i * 0.06);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5 + i * 0.06);
-    o.connect(g);
-    g.connect(AudioSys.master);
-    o.start(t + i * 0.06);
-    o.stop(t + 0.55 + i * 0.06);
+    o.connect(g); g.connect(AudioSys.master);
+    o.start(t + i * 0.06); o.stop(t + 0.55 + i * 0.06);
   });
 }
 
 /* ================================================================
-   7) SPIELZUSTAND & WELT-SYSTEM
+   7) SPIELZUSTAND
    ================================================================ */
 const ship = {
   x: 0, y: 0, vx: 0, vy: 0, angle: -Math.PI / 2,
   trail: [],
   thrustDirX: 0, thrustDirY: 0, thrustMag: 0,
+  thrustSmooth: 0,           /* NEU: weiches Hochfahren */
   thrusting: false,
   shieldActive: false,
   boostActive: false,
@@ -2186,7 +1841,7 @@ const ship = {
 };
 
 const G = {
-  phase: 'menu',        // 'menu' | 'playing' | 'paused' | 'gameover'
+  phase: 'menu',
   mode: 'kbm',
   time: 0,
   score: 0,
@@ -2196,7 +1851,7 @@ const G = {
   overdrive: 0,
   overdriveTimer: 0,
   tidal: 0,
-  fuel: 100,
+  fuel: 80,
   skims: 0,
   maxSpeed: 0,
   maxCombo: 0,
@@ -2210,9 +1865,11 @@ const G = {
   ambientTimer: 0,
   exhaustTimer: 0,
   skimParticleTimer: 0,
+  ghostTimer: 0,
+  sparkleTimer: 0,
   deathReason: '',
   runCredits: 0,
-  cometTimer: 0,
+  cometTimer: 8,
   timeScale: 1,
   crashTimer: 0
 };
@@ -2225,14 +1882,13 @@ let currentWorld = null;
 let currentBodies = [];
 let worldTime = 0;
 
-/* Kamera */
 const cam = { x: 0, y: 0, zoom: 0.7, targetZoom: 0.7 };
 let shake = 0;
 let hitStop = 0;
 let zoomPunch = 0;
 
 /* ================================================================
-   8) WELT-LADEN
+   8) WELT-LADEN + SICHERER SPAWN
    ================================================================ */
 function getWorldById(id) {
   for (const w of WORLDS) if (w.id === id) return w;
@@ -2243,33 +1899,85 @@ function getCurrentWorld() {
   return currentWorld || getWorldById(SAVE.selectedWorld || 'aurelia');
 }
 
+/* Findet einen sicheren Spawn-Punkt: weit weg von allen Körpern,
+   tangentiale Startgeschwindigkeit, damit man nicht sofort reinfällt. */
+function findSafeSpawn(world) {
+  const candidates = [];
+  const minGapMul = 1.8;   /* Sicherheitsabstand relativ zu Roche-Radius */
+  const minExtra = 200;
+
+  for (let ring = 0; ring < 10; ring++) {
+    const r = world.worldR * (0.28 + ring * 0.07);
+    if (r > world.worldR * 0.85) break;
+    const count = 24;
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * TAU + ring * 0.17;
+      const x = Math.cos(a) * r;
+      const y = Math.sin(a) * r;
+      let minDist = Infinity;
+      let safe = true;
+      for (const b of world.bodies) {
+        const dx = x - b.x, dy = y - b.y;
+        const d = Math.hypot(dx, dy);
+        const required = b.roche * minGapMul + minExtra;
+        if (d < required) { safe = false; break; }
+        if (d < minDist) minDist = d;
+      }
+      if (safe) {
+        candidates.push({
+          x, y,
+          minDist,
+          score: minDist * 1000 - r
+        });
+      }
+    }
+    if (candidates.length >= 6) break;
+  }
+
+  if (candidates.length === 0) {
+    /* Fallback: nimm Punkt am äußersten Rand */
+    return { x: world.worldR * 0.75, y: 0, vx: 40, vy: 40 };
+  }
+
+  candidates.sort((a, b) => b.score - a.score);
+  const best = candidates[0];
+
+  /* Tangentiale Startgeschwindigkeit relativ zum nächsten Körper */
+  let nearest = null, nd = Infinity;
+  for (const b of world.bodies) {
+    const d = Math.hypot(best.x - b.x, best.y - b.y);
+    if (d < nd) { nd = d; nearest = b; }
+  }
+
+  let vx = 40, vy = 0;
+  if (nearest) {
+    const dx = best.x - nearest.x;
+    const dy = best.y - nearest.y;
+    const d = Math.hypot(dx, dy) || 1;
+    /* Tangential (senkrecht zum Radius) */
+    vx = -dy / d * 45;
+    vy = dx / d * 45;
+  }
+
+  return { x: best.x, y: best.y, vx, vy };
+}
+
 function loadWorld(worldId) {
   const w = getWorldById(worldId);
   currentWorld = w;
+  w._safeSpawn = findSafeSpawn(w);
   currentBodies = [];
 
   for (const bd of w.bodies) {
     const b = Object.assign({}, bd);
     b.skimGlow = 0;
     b.hitFlash = 0;
+    b.skimHeat = 0;
     b.rotation = Math.random() * TAU;
-    b.rotSpeed = b.kind === 'hole' || b.kind === 'smbh' ? 0 : (0.02 + Math.random() * 0.05) * (Math.random() < 0.5 ? -1 : 1);
+    b.rotSpeed = (b.kind === 'hole' || b.kind === 'smbh' || b.kind === 'neutron' || b.kind === 'star')
+      ? 0
+      : (0.02 + Math.random() * 0.05) * (Math.random() < 0.5 ? -1 : 1);
     b.pulsePhase = Math.random() * TAU;
-    b.detail = null;
-
-    if (b.kind === 'planet' || b.kind === 'moon' || b.kind === 'gas') {
-      const rng = mulberry32(b.seed || 1);
-      b.detail = [];
-      const n = 10 + Math.floor(rng() * 10);
-      for (let i = 0; i < n; i++) {
-        b.detail.push({
-          a: rng() * TAU,
-          d: rng() * 0.85,
-          r: 0.05 + rng() * 0.13,
-          al: 0.06 + rng() * 0.12
-        });
-      }
-    }
     currentBodies.push(b);
   }
 
@@ -2298,8 +2006,7 @@ function screenToWorld(sx, sy) {
 function resetInput() {
   joyPointerId = -1;
   input.joy.active = false;
-  input.joy.dx = 0;
-  input.joy.dy = 0;
+  input.joy.dx = 0; input.joy.dy = 0;
   input.mouse.down = false;
   input.mouse.brake = false;
   for (const k in input.keys) input.keys[k] = false;
@@ -2313,9 +2020,10 @@ function getThrustDir() {
       const dx = input.joy.dx;
       const dy = input.joy.dy;
       const d = Math.hypot(dx, dy);
-      const dead = 10;
+      /* Kleiner Deadzone, sanfter Ramp */
+      const dead = 6;
       if (d > dead) {
-        const m = Math.min(1, (d - dead) / 55);
+        const m = Math.min(1, (d - dead) / 48);
         x = dx / d;
         y = dy / d;
         mag = m;
@@ -2325,11 +2033,7 @@ function getThrustDir() {
     const brake = input.keys['ShiftLeft'] || input.keys['ShiftRight'] || input.mouse.brake;
     if (brake) {
       const sp = Math.hypot(ship.vx, ship.vy);
-      if (sp > 5) {
-        x = -ship.vx / sp;
-        y = -ship.vy / sp;
-        mag = 1;
-      }
+      if (sp > 5) { x = -ship.vx / sp; y = -ship.vy / sp; mag = 1; }
     } else {
       let kx = 0, ky = 0;
       if (input.keys['KeyW'] || input.keys['ArrowUp']) ky -= 1;
@@ -2338,19 +2042,13 @@ function getThrustDir() {
       if (input.keys['KeyD'] || input.keys['ArrowRight']) kx += 1;
       if (kx !== 0 || ky !== 0) {
         const d = Math.hypot(kx, ky);
-        x = kx / d;
-        y = ky / d;
-        mag = 1;
+        x = kx / d; y = ky / d; mag = 1;
       } else if (input.mouse.down) {
         const w = screenToWorld(input.mouse.x, input.mouse.y);
         const dx = w.x - ship.x;
         const dy = w.y - ship.y;
         const d = Math.hypot(dx, dy);
-        if (d > 8) {
-          x = dx / d;
-          y = dy / d;
-          mag = 1;
-        }
+        if (d > 6) { x = dx / d; y = dy / d; mag = 1; }
       }
     }
   }
@@ -2412,14 +2110,12 @@ canvas.addEventListener('pointerup', pointerRelease);
 canvas.addEventListener('pointercancel', pointerRelease);
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-/* Zoom per Mausrad */
 canvas.addEventListener('wheel', (e) => {
   if (G.phase !== 'playing') return;
   e.preventDefault();
-  cam.zoomPunch = clamp((cam.zoomPunch || 0) + (e.deltaY > 0 ? -0.08 : 0.08), -0.3, 0.3);
+  zoomPunch = clamp(zoomPunch + (e.deltaY > 0 ? -0.06 : 0.06), -0.3, 0.3);
 }, { passive: false });
 
-/* Keyboard */
 window.addEventListener('keydown', (e) => {
   input.keys[e.code] = true;
   resumeAudio();
@@ -2427,9 +2123,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Space') {
     e.preventDefault();
     if (G.phase === 'gameover') startRun();
-    else if (G.phase === 'menu') {
-      if (SAVE.settings.mode) startRun();
-    }
+    else if (G.phase === 'menu') startRun();
   }
   if (e.code === 'Enter') {
     if (G.phase === 'menu') startRun();
@@ -2447,11 +2141,6 @@ window.addEventListener('keydown', (e) => {
     else if (G.phase === 'paused') resumeGame();
     else if (G.phase === 'gameover') showScreen('menu');
   }
-  if (e.code === 'KeyB') {
-    if (G.phase === 'playing') {
-      /* Schnellzugriff: Notfall-Tank */
-    }
-  }
 });
 window.addEventListener('keyup', (e) => { input.keys[e.code] = false; });
 
@@ -2463,34 +2152,17 @@ document.addEventListener('visibilitychange', () => {
 /* ================================================================
    10) UPGRADE-EFFEKTE
    ================================================================ */
-function upgradeLevel(id) {
-  return SAVE.upgrades[id] || 0;
-}
+function upgradeLevel(id) { return SAVE.upgrades[id] || 0; }
 
-function getThrustPower() {
-  return CFG.BASE_THRUST * (1 + upgradeLevel('thruster') * 0.20);
-}
-
+function getThrustPower() { return CFG.BASE_THRUST * (1 + upgradeLevel('thruster') * 0.20); }
 function getMagnetRange() {
   const base = CFG.BASE_MAGNET * (1 + upgradeLevel('magnet') * 0.25);
   return ship.magnetSurgeTimer > 0 ? base * 2 : base;
 }
-
-function getTidalResist() {
-  return 1 / (1 + upgradeLevel('hull') * 0.15);
-}
-
-function getOverdriveTime() {
-  return CFG.BASE_OVERDRIVE_TIME + upgradeLevel('overdrive') * 1.5;
-}
-
-function getComboTimeout() {
-  return CFG.BASE_COMBO_TIMEOUT + upgradeLevel('combo') * 0.6;
-}
-
-function getFuelMax() {
-  return CFG.FUEL_MAX * (1 + upgradeLevel('fuel') * 0.25);
-}
+function getTidalResist() { return 1 / (1 + upgradeLevel('hull') * 0.15); }
+function getOverdriveTime() { return CFG.BASE_OVERDRIVE_TIME + upgradeLevel('overdrive') * 1.5; }
+function getComboTimeout() { return CFG.BASE_COMBO_TIMEOUT + upgradeLevel('combo') * 0.5; }
+function getFuelMax() { return CFG.FUEL_MAX * (1 + upgradeLevel('fuel') * 0.25); }
 
 function getShipSkin() {
   for (const s of SKINS) if (s.id === SAVE.selectedSkin) return s;
@@ -2504,15 +2176,12 @@ function accelAt(x, y) {
   let ax = 0, ay = 0;
   for (let i = 0; i < currentBodies.length; i++) {
     const b = currentBodies[i];
-    const dx = b.x - x;
-    const dy = b.y - y;
+    const dx = b.x - x, dy = b.y - y;
     const r2 = dx * dx + dy * dy + CFG.SOFTENING;
     const inv = b.mu / (r2 * Math.sqrt(r2));
     ax += dx * inv;
     ay += dy * inv;
   }
-
-  /* Weiche Arena-Grenze */
   const worldR = currentWorld.worldR;
   const d = Math.hypot(x, y);
   if (d > worldR) {
@@ -2526,35 +2195,31 @@ function accelAt(x, y) {
 
 function stepPhysics(dt) {
   const power = getThrustPower();
-  const tx = ship.thrustDirX * ship.thrustMag * power;
-  const ty = ship.thrustDirY * ship.thrustMag * power;
+  /* Weicher Schub über thrustSmooth */
+  const tx = ship.thrustDirX * ship.thrustSmooth * power;
+  const ty = ship.thrustDirY * ship.thrustSmooth * power;
 
   let [ax0, ay0] = accelAt(ship.x, ship.y);
-  ax0 += tx;
-  ay0 += ty;
+  ax0 += tx; ay0 += ty;
 
   ship.x += ship.vx * dt + 0.5 * ax0 * dt * dt;
   ship.y += ship.vy * dt + 0.5 * ay0 * dt * dt;
 
   let [ax1, ay1] = accelAt(ship.x, ship.y);
-  ax1 += tx;
-  ay1 += ty;
+  ax1 += tx; ay1 += ty;
 
   ship.vx += 0.5 * (ax0 + ax1) * dt;
   ship.vy += 0.5 * (ay0 + ay1) * dt;
 
-  /* Kollisionen & Zonen */
   for (let i = 0; i < currentBodies.length; i++) {
     const b = currentBodies[i];
-    const dx = ship.x - b.x;
-    const dy = ship.y - b.y;
+    const dx = ship.x - b.x, dy = ship.y - b.y;
     const r = Math.hypot(dx, dy);
 
     if (r < b.radius) {
       b.hitFlash = 1;
       if (ship.shieldActive) {
         ship.shieldActive = false;
-        /* Zurückstoßen */
         const nx = dx / (r || 1);
         const ny = dy / (r || 1);
         ship.vx = nx * 400;
@@ -2574,7 +2239,7 @@ function stepPhysics(dt) {
 
     if (r < b.roche) {
       const t = (b.roche - r) / b.roche;
-      const rate = (0.35 + 5.0 * t * t) * getTidalResist();
+      const rate = (CFG.TIDAL_BASE_RATE + CFG.TIDAL_DEEP_RATE * t * t) * getTidalResist();
       if (G.overdriveTimer <= 0) G.tidal += rate * dt;
 
       const deepProx = clamp(1 - t * 0.6, 0, 1);
@@ -2597,7 +2262,7 @@ function stepPhysics(dt) {
 }
 
 /* ================================================================
-   12) GAMEPLAY-LOGIK
+   12) GAMEPLAY-LOGIK (mit Anti-Farm)
    ================================================================ */
 function getMult() {
   return TIERS[Math.min(G.combo, TIERS.length - 1)];
@@ -2611,8 +2276,7 @@ function spawnCore(body, minR, maxR) {
     y: body.y + Math.sin(a) * r,
     vx: rand(-22, 22),
     vy: rand(-22, 22),
-    life: 19,
-    maxLife: 19,
+    life: 19, maxLife: 19,
     phase: Math.random() * TAU
   });
 }
@@ -2620,8 +2284,8 @@ function spawnCore(body, minR, maxR) {
 function updateCoreSpawn(dt) {
   G.ambientTimer -= dt;
   if (G.ambientTimer <= 0) {
-    G.ambientTimer = 1.3;
-    if (cores.length < 16) {
+    G.ambientTimer = 1.5;
+    if (cores.length < 12) {
       const b = currentBodies[(Math.random() * currentBodies.length) | 0];
       if (b) spawnCore(b, b.roche * 1.02, b.roche * 1.45);
     }
@@ -2629,8 +2293,8 @@ function updateCoreSpawn(dt) {
   if (G.skimActive) {
     G.coreSpawnTimer -= dt;
     if (G.coreSpawnTimer <= 0) {
-      G.coreSpawnTimer = 0.72;
-      if (G.skimBody && cores.length < 22) {
+      G.coreSpawnTimer = 0.9;
+      if (G.skimBody && cores.length < 16) {
         const b = G.skimBody;
         spawnCore(b, b.roche * 1.02, b.roche * 1.35);
       }
@@ -2639,24 +2303,22 @@ function updateCoreSpawn(dt) {
     G.coreSpawnTimer = 0;
   }
 
-  /* Kometen spawnen */
   G.cometTimer -= dt;
   if (G.cometTimer <= 0) {
-    G.cometTimer = rand(12, 22);
-    if (comets.length < 3) {
+    G.cometTimer = rand(14, 24);
+    if (comets.length < 2) {
       const worldR = currentWorld.worldR;
       const a = Math.random() * TAU;
       const r = worldR * rand(1.05, 1.3);
       const x = Math.cos(a) * r;
       const y = Math.sin(a) * r;
       const toCenter = Math.atan2(-y, -x) + rand(-0.4, 0.4);
-      const speed = rand(180, 320);
+      const speed = rand(160, 280);
       comets.push({
         x, y,
         vx: Math.cos(toCenter) * speed,
         vy: Math.sin(toCenter) * speed,
-        life: 30,
-        maxLife: 30,
+        life: 30, maxLife: 30,
         radius: 6,
         trail: []
       });
@@ -2671,27 +2333,20 @@ function updateCores(dt) {
   for (let i = cores.length - 1; i >= 0; i--) {
     const c = cores[i];
     c.life -= dt;
-    if (c.life <= 0) {
-      cores.splice(i, 1);
-      continue;
-    }
+    if (c.life <= 0) { cores.splice(i, 1); continue; }
 
-    const dx = ship.x - c.x;
-    const dy = ship.y - c.y;
+    const dx = ship.x - c.x, dy = ship.y - c.y;
     const d = Math.hypot(dx, dy) || 1;
 
     if (d < magnet && G.phase === 'playing') {
-      const f = 1250 * (1 - d / magnet);
+      const f = 1100 * (1 - d / magnet);
       c.vx += (dx / d) * f * dt;
       c.vy += (dy / d) * f * dt;
     }
 
     const damp = Math.exp(-1.9 * dt);
-    c.vx *= damp;
-    c.vy *= damp;
-
-    c.x += c.vx * dt;
-    c.y += c.vy * dt;
+    c.vx *= damp; c.vy *= damp;
+    c.x += c.vx * dt; c.y += c.vy * dt;
 
     if (d < collect && G.phase === 'playing') {
       collectCore(c);
@@ -2699,7 +2354,6 @@ function updateCores(dt) {
     }
   }
 
-  /* Kometen */
   for (let i = comets.length - 1; i >= 0; i--) {
     const cm = comets[i];
     cm.life -= dt;
@@ -2710,11 +2364,10 @@ function updateCores(dt) {
       cm.trail.push({ x: cm.x, y: cm.y });
       if (cm.trail.length > 20) cm.trail.shift();
     }
-    /* Kometen können aufgesammelt werden */
     if (G.phase === 'playing') {
       const d = Math.hypot(ship.x - cm.x, ship.y - cm.y);
       if (d < 40) {
-        G.score += 800 * getMult() * (G.overdriveTimer > 0 ? 2 : 1);
+        G.score += CFG.COMET_SCORE_BASE * getMult() * (G.overdriveTimer > 0 ? 2 : 1);
         G.combo++;
         G.comboTimer = getComboTimeout();
         G.comboPulse = 1;
@@ -2722,7 +2375,7 @@ function updateCores(dt) {
         burst(cm.x, cm.y, 40, '#ffd166', 400);
         ringFx(cm.x, cm.y, '#ffd166');
         pushText(cm.x, cm.y - 20, 'KOMET!', '#ffd166', 28);
-        G.overdrive = Math.min(CFG.OVERDRIVE_MAX, G.overdrive + 30);
+        G.overdrive = Math.min(CFG.OVERDRIVE_MAX, G.overdrive + CFG.OVERDRIVE_GAIN_COMET);
         if (G.overdrive >= CFG.OVERDRIVE_MAX && G.overdriveTimer <= 0) activateOverdrive();
         comets.splice(i, 1);
         continue;
@@ -2739,15 +2392,12 @@ function collectCore(c) {
   G.comboPulse = 1;
 
   const mult = getMult() * (G.overdriveTimer > 0 ? 2 : 1);
-  const pts = Math.round(140 * mult);
+  const pts = Math.round(CFG.CORE_SCORE_BASE * mult);
   G.score += pts;
 
-  G.overdrive = Math.min(CFG.OVERDRIVE_MAX, G.overdrive + 5);
-  if (G.overdrive >= CFG.OVERDRIVE_MAX && G.overdriveTimer <= 0) {
-    activateOverdrive();
-  }
+  G.overdrive = Math.min(CFG.OVERDRIVE_MAX, G.overdrive + CFG.OVERDRIVE_GAIN_CORE);
+  if (G.overdrive >= CFG.OVERDRIVE_MAX && G.overdriveTimer <= 0) activateOverdrive();
 
-  /* Treibstoff auffüllen */
   G.fuel = Math.min(getFuelMax(), G.fuel + CFG.FUEL_CORE_GAIN);
 
   hitStop = 0.028;
@@ -2780,14 +2430,10 @@ function burst(x, y, count, color, speed) {
     const a = Math.random() * TAU;
     const s = rand(0.25, 1) * speed;
     particles.push({
-      type: 'spark',
-      x, y,
-      vx: Math.cos(a) * s,
-      vy: Math.sin(a) * s,
-      life: rand(0.28, 0.75),
-      maxLife: 0.75,
-      size: rand(1.6, 4.2),
-      color
+      type: 'spark', x, y,
+      vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+      life: rand(0.28, 0.75), maxLife: 0.75,
+      size: rand(1.6, 4.2), color
     });
   }
 }
@@ -2812,14 +2458,13 @@ function updateParticles(dt) {
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
     p.life -= dt;
-    if (p.life <= 0) {
-      particles.splice(i, 1);
-      continue;
-    }
+    if (p.life <= 0) { particles.splice(i, 1); continue; }
 
     if (p.type === 'ring') {
       p.r += p.vr * dt;
       p.vr *= Math.exp(-2.4 * dt);
+    } else if (p.type === 'ghost') {
+      /* Nachbild bewegt sich nicht */
     } else {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
@@ -2834,23 +2479,26 @@ function updateParticles(dt) {
    14) SPIEL-STEUERUNG
    ================================================================ */
 function resetGameState() {
-  ship.x = currentWorld.startX;
-  ship.y = currentWorld.startY;
-  ship.vx = currentWorld.startVX;
-  ship.vy = currentWorld.startVY;
-  ship.angle = -Math.PI / 2;
+  const spawn = currentWorld._safeSpawn;
+
+  ship.x = spawn.x;
+  ship.y = spawn.y;
+  ship.vx = spawn.vx;
+  ship.vy = spawn.vy;
+  ship.angle = Math.atan2(spawn.vy, spawn.vx);
   ship.trail.length = 0;
   ship.thrustDirX = 0;
   ship.thrustDirY = 0;
   ship.thrustMag = 0;
+  ship.thrustSmooth = 0;
   ship.thrusting = false;
   ship.shieldActive = !!SAVE.consumables.shield;
   ship.boostActive = !!SAVE.consumables.boost;
   ship.magnetSurgeTimer = SAVE.consumables.magnetSurge ? 15 : 0;
 
   if (ship.boostActive) {
-    ship.vx *= 2.2;
-    ship.vy *= 2.2;
+    ship.vx *= 2.0;
+    ship.vy *= 2.0;
   }
 
   G.time = 0;
@@ -2861,7 +2509,7 @@ function resetGameState() {
   G.overdrive = 0;
   G.overdriveTimer = 0;
   G.tidal = 0;
-  G.fuel = SAVE.consumables.fuelCell ? getFuelMax() : getFuelMax();
+  G.fuel = getFuelMax();
   G.skims = 0;
   G.maxSpeed = 0;
   G.maxCombo = 0;
@@ -2875,9 +2523,11 @@ function resetGameState() {
   G.ambientTimer = 0;
   G.exhaustTimer = 0;
   G.skimParticleTimer = 0;
+  G.ghostTimer = 0;
+  G.sparkleTimer = 0;
   G.deathReason = '';
   G.runCredits = 0;
-  G.cometTimer = 8;
+  G.cometTimer = 10;
   G.timeScale = 1;
   G.crashTimer = 0;
 
@@ -2891,6 +2541,7 @@ function resetGameState() {
   for (const b of currentBodies) {
     b.skimGlow = 0;
     b.hitFlash = 0;
+    b.skimHeat = 0;
   }
 
   cam.x = ship.x;
@@ -2898,11 +2549,8 @@ function resetGameState() {
   cam.zoom = baseZoom();
   cam.targetZoom = baseZoom();
 
-  /* Verbrauchsgüter aufbrauchen */
   for (const key in SAVE.consumables) {
-    if (SAVE.consumables[key]) {
-      SAVE.consumables[key] = false;
-    }
+    if (SAVE.consumables[key]) SAVE.consumables[key] = false;
   }
   saveGame();
 }
@@ -2925,7 +2573,6 @@ function startRun() {
 
   SAVE.stats.totalRuns++;
   saveGame();
-
   checkAchievements();
 }
 
@@ -2962,26 +2609,20 @@ function gameOver(reason) {
   burst(ship.x, ship.y, 20, '#ff4d6d', 520);
   ringFx(ship.x, ship.y, '#ff8a5c');
 
-  /* Credits berechnen */
   const worldMult = currentWorld.scoreMult;
+  /* Stark reduzierte Credit-Formel */
   const creditsEarned = Math.floor(
-    (G.score / 10 + G.skims * 3 + G.maxCombo * 8) * worldMult
+    (G.score / 30 + G.skims * 1 + G.maxCombo * 3) * worldMult
   );
   G.runCredits = creditsEarned;
   SAVE.credits += creditsEarned;
 
-  /* Highscore */
   const score = Math.floor(G.score);
   const isNewHigh = score > SAVE.highscore;
-  if (isNewHigh) {
-    SAVE.highscore = score;
-  }
+  if (isNewHigh) SAVE.highscore = score;
 
-  if (G.maxCombo > SAVE.bestCombo) {
-    SAVE.bestCombo = G.maxCombo;
-  }
+  if (G.maxCombo > SAVE.bestCombo) SAVE.bestCombo = G.maxCombo;
 
-  /* Stats */
   SAVE.stats.totalSkims += G.skims;
   SAVE.stats.totalCores += G.coresCollected;
   SAVE.stats.totalScore += score;
@@ -2991,7 +2632,6 @@ function gameOver(reason) {
     SAVE.stats.bestWorld = currentWorld.id;
   }
 
-  /* Worlds freischalten */
   const newWorlds = [];
   for (const w of WORLDS) {
     if (w.unlockType === 'score' && SAVE.highscore >= w.unlockReq && !SAVE.worlds.includes(w.id)) {
@@ -3000,12 +2640,9 @@ function gameOver(reason) {
     }
   }
 
-  /* Achievements prüfen */
   const newAchievements = checkAchievements();
 
   saveGame(true);
-
-  /* UI */
   showGameOver(score, isNewHigh, newWorlds, newAchievements, creditsEarned);
   resetInput();
 }
@@ -3023,15 +2660,13 @@ function checkAchievements() {
   if (newOnes.length) {
     saveGame();
     playAchievement();
-    for (const a of newOnes) {
-      toast(`🏆 ${a.name} (+${a.reward} CR`);
-    }
+    for (const a of newOnes) toast(`🏆 ${a.name} (+${a.reward} CR)`);
   }
   return newOnes;
 }
 
 /* ================================================================
-   15) HUD-AKTUALISIERUNG
+   15) HUD
    ================================================================ */
 function updateHUD() {
   el.score.textContent = Math.floor(G.score).toLocaleString('de-DE');
@@ -3103,7 +2738,6 @@ function updateCamera(dt) {
   const speed = Math.hypot(ship.vx, ship.vy);
   const speedFactor = 1 - clamp(speed / 2800, 0, 0.3);
 
-  /* Nähe zu Körpern: heranzoomen für Detail */
   let nearDist = Infinity;
   for (const b of currentBodies) {
     const d = Math.hypot(ship.x - b.x, ship.y - b.y);
@@ -3111,7 +2745,7 @@ function updateCamera(dt) {
   }
   const proximity = nearDist < 1200 ? 1 + (1 - nearDist / 1200) * 0.35 : 1;
 
-  const punch = 1 - zoomPunch;
+  const punch = 1 - Math.max(0, zoomPunch);
   cam.targetZoom = baseZoom() * speedFactor * proximity * punch;
   cam.zoom = lerp(cam.zoom, cam.targetZoom, 1 - Math.exp(-3 * dt));
 
@@ -3137,7 +2771,6 @@ function updateAudioParams(dt, speed) {
   AudioSys.warnGain.gain.setTargetAtTime(tidal * 0.09 * pulse, t, 0.05);
   AudioSys.warnOsc.frequency.setTargetAtTime(48 + tidal * 45, t, 0.08);
 
-  /* Ambient-Frequenz je nach Welt */
   if (currentWorld) {
     const baseFreq = currentWorld.id === 'helios' ? 42
       : currentWorld.id === 'nyx' ? 48
@@ -3152,7 +2785,6 @@ function updateAudioParams(dt, speed) {
 function update(dt) {
   worldTime += dt;
 
-  /* Zeit-Skalierung (Slow-Motion bei Crash) */
   if (G.timeScale < 1) {
     G.timeScale = Math.min(1, G.timeScale + dt * 0.8);
   }
@@ -3160,7 +2792,6 @@ function update(dt) {
 
   if (G.phase === 'paused') return;
 
-  /* ---------- MENÜ ---------- */
   if (G.phase === 'menu') {
     G.time += dt;
     updateMenuCamera(dt);
@@ -3169,11 +2800,11 @@ function update(dt) {
       b.skimGlow = lerp(b.skimGlow, 0, 1 - Math.exp(-4 * dt));
       if (b.hitFlash > 0) b.hitFlash = Math.max(0, b.hitFlash - dt * 2);
       b.rotation += b.rotSpeed * dt;
+      b.skimHeat = Math.max(0, b.skimHeat - dt * 0.3);
     }
     return;
   }
 
-  /* ---------- GAME OVER ---------- */
   if (G.phase === 'gameover') {
     G.time += dt;
     updateParticles(scaledDt);
@@ -3183,6 +2814,7 @@ function update(dt) {
       b.skimGlow = lerp(b.skimGlow, 0, 1 - Math.exp(-4 * dt));
       if (b.hitFlash > 0) b.hitFlash = Math.max(0, b.hitFlash - dt * 2);
       b.rotation += b.rotSpeed * dt;
+      b.skimHeat = Math.max(0, b.skimHeat - dt * 0.3);
     }
     return;
   }
@@ -3190,36 +2822,31 @@ function update(dt) {
   /* ---------- PLAYING ---------- */
   G.time += dt;
 
-  if (hitStop > 0) {
-    hitStop -= dt;
-    updateHUD();
-    return;
-  }
+  if (hitStop > 0) { hitStop -= dt; updateHUD(); return; }
 
   /* Eingabe → Schubrichtung */
   const dir = getThrustDir();
   ship.thrustDirX = dir.x;
   ship.thrustDirY = dir.y;
   ship.thrustMag = dir.mag;
-  ship.thrusting = dir.mag > 0.03;
+
+  /* Weiches Hochfahren des Schubs für flüssigere Steuerung */
+  const targetSmooth = ship.thrustMag > 0.03 ? Math.min(1, ship.thrustMag) : 0;
+  const smoothRate = targetSmooth > ship.thrustSmooth ? 7 : 10;
+  ship.thrustSmooth += (targetSmooth - ship.thrustSmooth) * (1 - Math.exp(-smoothRate * scaledDt));
+  ship.thrusting = ship.thrustSmooth > 0.04;
 
   /* Treibstoff */
   if (ship.thrusting) {
-    G.fuel = Math.max(0, G.fuel - CFG.FUEL_THRUST_DRAIN * scaledDt);
-    if (G.fuel <= 0) {
-      ship.thrustMag = 0;
-      ship.thrusting = false;
-    }
+    G.fuel = Math.max(0, G.fuel - CFG.FUEL_THRUST_DRAIN * ship.thrustSmooth * scaledDt);
+    if (G.fuel <= 0) { ship.thrustSmooth = 0; ship.thrusting = false; }
   } else {
     G.fuel = Math.min(getFuelMax(), G.fuel + CFG.FUEL_REGEN * scaledDt);
   }
 
-  /* Magnet-Impuls-Timer */
-  if (ship.magnetSurgeTimer > 0) {
-    ship.magnetSurgeTimer -= scaledDt;
-  }
+  if (ship.magnetSurgeTimer > 0) ship.magnetSurgeTimer -= scaledDt;
 
-  /* Physik mit Sub-Stepping */
+  /* Physik */
   G.skimStrength = 0;
   G.skimActive = false;
   G.skimBody = null;
@@ -3230,15 +2857,12 @@ function update(dt) {
     acc -= CFG.FIXED_DT;
     steps++;
   }
-  if (G.phase !== 'playing') {
-    updateHUD();
-    return;
-  }
+  if (G.phase !== 'playing') { updateHUD(); return; }
 
-  /* Sonde ausrichten */
+  /* Sonde ausrichten (weicher) */
   const speed = Math.hypot(ship.vx, ship.vy);
   let targetAngle = ship.angle;
-  if (ship.thrustMag > 0.05) {
+  if (ship.thrustSmooth > 0.05) {
     targetAngle = Math.atan2(ship.thrustDirY, ship.thrustDirX);
   } else if (speed > 25) {
     targetAngle = Math.atan2(ship.vy, ship.vx);
@@ -3246,11 +2870,23 @@ function update(dt) {
   let diff = targetAngle - ship.angle;
   while (diff > Math.PI) diff -= TAU;
   while (diff < -Math.PI) diff += TAU;
-  ship.angle += diff * (1 - Math.exp(-14 * dt));
+  ship.angle += diff * (1 - Math.exp(-10 * dt));
+
+  /* ---------- Anti-Farm: Body-Heat ---------- */
+  for (const b of currentBodies) {
+    if (G.skimActive && G.skimBody === b) {
+      b.skimHeat = Math.min(1, b.skimHeat + CFG.SKIM_HEAT_RISE * scaledDt);
+    } else {
+      b.skimHeat = Math.max(0, b.skimHeat - CFG.SKIM_HEAT_DECAY * scaledDt);
+    }
+  }
 
   /* Skim-Auswertung */
   if (G.skimActive) {
     const prox = clamp(G.skimStrength, 0, 1.35);
+    const heat = G.skimBody ? G.skimBody.skimHeat : 0;
+    const heatMult = 1 - heat * 0.85;         /* Auf max Heat nur 15% Score */
+    const tickInterval = CFG.SKIM_TICK_BASE + heat * CFG.SKIM_TICK_HEAT_PENALTY;
 
     if (!G.wasSkimming) {
       G.skims++;
@@ -3259,7 +2895,7 @@ function update(dt) {
     G.wasSkimming = true;
 
     G.skimTick += scaledDt;
-    if (G.skimTick >= 0.62) {
+    if (G.skimTick >= tickInterval) {
       G.skimTick = 0;
       G.combo++;
       G.comboPulse = 1;
@@ -3269,14 +2905,14 @@ function update(dt) {
     }
 
     const mult = getMult() * (G.overdriveTimer > 0 ? 2 : 1);
-    G.score += prox * 52 * mult * scaledDt;
+    G.score += CFG.SKIM_SCORE_RATE * mult * prox * heatMult * scaledDt;
 
     if (G.overdriveTimer <= 0) {
-      G.overdrive = Math.min(CFG.OVERDRIVE_MAX, G.overdrive + prox * 24 * scaledDt);
+      const odGain = CFG.OVERDRIVE_GAIN_SKIM * prox * (1 - heat * 0.7);
+      G.overdrive = Math.min(CFG.OVERDRIVE_MAX, G.overdrive + odGain * scaledDt);
       if (G.overdrive >= CFG.OVERDRIVE_MAX) activateOverdrive();
     }
 
-    /* Skim-Partikel */
     G.skimParticleTimer -= scaledDt;
     if (G.skimParticleTimer <= 0 && prox > 0.2) {
       G.skimParticleTimer = 0.05;
@@ -3295,24 +2931,18 @@ function update(dt) {
     G.skimTick = 0;
   }
 
-  /* Gezeiten-Stress abbauen außerhalb der Roche-Zonen */
+  /* Gezeiten-Stress abbauen */
   let inRoche = false;
   for (const b of currentBodies) {
-    if (dist2(ship.x, ship.y, b.x, b.y) < b.roche * b.roche) {
-      inRoche = true;
-      break;
-    }
+    if (dist2(ship.x, ship.y, b.x, b.y) < b.roche * b.roche) { inRoche = true; break; }
   }
-  if (!inRoche) G.tidal = Math.max(0, G.tidal - 1.15 * scaledDt);
+  if (!inRoche) G.tidal = Math.max(0, G.tidal - CFG.TIDAL_DECAY * scaledDt);
 
   /* Kombo-Verfall */
   if (G.comboTimer > 0) {
     G.comboTimer -= scaledDt;
     if (G.comboTimer <= 0) {
-      if (G.combo > 0) {
-        G.combo = 0;
-        G.comboPulse = 0;
-      }
+      if (G.combo > 0) { G.combo = 0; G.comboPulse = 0; }
     }
   }
   if (G.combo > G.maxCombo) G.maxCombo = G.combo;
@@ -3326,14 +2956,11 @@ function update(dt) {
     }
   }
 
-  /* Kerne & Kometen */
   updateCoreSpawn(scaledDt);
   updateCores(scaledDt);
 
-  /* Rekorde */
   if (speed > G.maxSpeed) G.maxSpeed = speed;
 
-  /* Trail */
   if (ship.trail.length === 0 ||
       dist2(ship.trail[ship.trail.length - 1].x, ship.trail[ship.trail.length - 1].y, ship.x, ship.y) > 90) {
     ship.trail.push({ x: ship.x, y: ship.y });
@@ -3341,7 +2968,7 @@ function update(dt) {
   }
 
   /* Schub-Partikel */
-  if (ship.thrustMag > 0.05) {
+  if (ship.thrustSmooth > 0.05) {
     G.exhaustTimer -= scaledDt;
     if (G.exhaustTimer <= 0) {
       G.exhaustTimer = 0.02;
@@ -3354,10 +2981,36 @@ function update(dt) {
         y: by + rand(-2, 2),
         vx: -Math.cos(ship.angle) * rand(60, 180) + ship.vx * 0.3,
         vy: -Math.sin(ship.angle) * rand(60, 180) + ship.vy * 0.3,
-        life: rand(0.2, 0.45),
-        maxLife: 0.45,
+        life: rand(0.2, 0.45), maxLife: 0.45,
         size: rand(1.2, 2.8),
         color: G.overdriveTimer > 0 ? '#ffd166' : getShipSkin().color
+      });
+    }
+  }
+
+  /* Skin-spezifische Partikel */
+  const skinId = getShipSkin().id;
+  if (skinId === 'spectral' && G.phase === 'playing') {
+    G.ghostTimer -= scaledDt;
+    if (G.ghostTimer <= 0) {
+      G.ghostTimer = 0.08;
+      particles.push({
+        type: 'ghost',
+        x: ship.x, y: ship.y, angle: ship.angle,
+        life: 0.4, maxLife: 0.4,
+        color: getShipSkin().color
+      });
+    }
+  }
+  if (skinId === 'gold' && G.phase === 'playing') {
+    G.sparkleTimer -= scaledDt;
+    if (G.sparkleTimer <= 0) {
+      G.sparkleTimer = 0.18;
+      particles.push({
+        type: 'spark',
+        x: ship.x + rand(-10, 10), y: ship.y + rand(-10, 10),
+        vx: rand(-30, 30), vy: rand(-30, 30),
+        life: 0.5, maxLife: 0.5, size: 1.8, color: '#ffe08a'
       });
     }
   }
@@ -3370,18 +3023,12 @@ function update(dt) {
     b.rotation += b.rotSpeed * dt;
   }
 
-  /* Shake & Pulse */
   if (shake > 0) shake = Math.max(0, shake - dt * 42);
   if (G.comboPulse > 0) G.comboPulse = Math.max(0, G.comboPulse - dt * 4);
 
-  /* Kamera & Partikel */
   updateCamera(dt);
   updateParticles(scaledDt);
-
-  /* Audio */
   updateAudioParams(dt, speed);
-
-  /* HUD */
   updateHUD();
 }
 
@@ -3400,8 +3047,8 @@ function computePrediction() {
   const dt = 1 / 90;
 
   const power = getThrustPower();
-  const tax = ship.thrustDirX * ship.thrustMag * power;
-  const tay = ship.thrustDirY * ship.thrustMag * power;
+  const tax = ship.thrustDirX * ship.thrustSmooth * power;
+  const tay = ship.thrustDirY * ship.thrustSmooth * power;
 
   for (let i = 0; i < 230; i++) {
     let ax = tax, ay = tay;
@@ -3432,23 +3079,20 @@ function computePrediction() {
     let hit = false;
     for (let j = 0; j < currentBodies.length; j++) {
       const b = currentBodies[j];
-      if (dist2(px, py, b.x, b.y) < b.radius * b.radius) {
-        hit = true;
-        break;
-      }
+      if (dist2(px, py, b.x, b.y) < b.radius * b.radius) { hit = true; break; }
     }
     if (hit) break;
   }
 }
 
 /* ================================================================
-   18) RENDERING
+   18) RENDERING – Planeten mit Feature-System
    ================================================================ */
 function isVisible(x, y, r) {
   const sx = (x - cam.x) * cam.zoom + W / 2;
   const sy = (y - cam.y) * cam.zoom + H / 2;
   const sr = r * cam.zoom;
-  return sx + sr > -80 && sx - sr < W + 80 && sy + sr > -80 && sy - sr < H + 80;
+  return sx + sr > -100 && sx - sr < W + 100 && sy + sr > -100 && sy - sr < H + 100;
 }
 
 function drawBackground() {
@@ -3464,14 +3108,12 @@ function drawBackground() {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
 
-  /* Nebel */
   for (const n of nebulaSprites) {
     const cx = W * n.x - cam.x * n.p;
     const cy = H * n.y - cam.y * n.p;
     ctx.drawImage(n.canvas, cx - n.size / 2, cy - n.size / 2, n.size, n.size);
   }
 
-  /* Sterne */
   for (let i = 0; i < stars.length; i++) {
     const s = stars[i];
     let sx = (s.x - cam.x * s.p) % W;
@@ -3504,8 +3146,8 @@ function drawBodyZones(b) {
 
   const outer = b.roche * CFG.SKIM_OUTER;
   const glow = b.skimGlow;
+  const heat = b.skimHeat || 0;
 
-  /* äußere Skim-Grenze */
   ctx.beginPath();
   ctx.arc(b.x, b.y, outer, 0, TAU);
   ctx.strokeStyle = 'rgba(80,190,255,0.06)';
@@ -3516,15 +3158,19 @@ function drawBodyZones(b) {
 
   const inRoche = G.phase === 'playing' && dist2(ship.x, ship.y, b.x, b.y) < b.roche * b.roche;
 
-  /* Roche-Grenze */
   ctx.beginPath();
   ctx.arc(b.x, b.y, b.roche, 0, TAU);
 
   if (glow > 0.05) {
-    ctx.strokeStyle = `rgba(255,${Math.round(160 + glow * 70)},80,${0.35 + glow * 0.55})`;
+    /* Wenn Heat hoch: Farbe ins Rote */
+    const heatShift = heat * 0.6;
+    const rr = Math.round(255);
+    const gg = Math.round(lerp(160 + glow * 70, 60, heatShift));
+    const bb = Math.round(lerp(80, 30, heatShift));
+    ctx.strokeStyle = `rgba(${rr},${gg},${bb},${0.35 + glow * 0.55})`;
     ctx.lineWidth = (2 + glow * 3.5) / cam.zoom;
     ctx.shadowBlur = 24 * glow;
-    ctx.shadowColor = 'rgba(255,180,60,0.95)';
+    ctx.shadowColor = heat > 0.5 ? 'rgba(255,60,60,0.95)' : 'rgba(255,180,60,0.95)';
   } else if (inRoche) {
     const pulse = 0.5 + 0.5 * Math.sin(G.time * 16);
     ctx.strokeStyle = `rgba(255,70,70,${0.5 + pulse * 0.4})`;
@@ -3538,7 +3184,19 @@ function drawBodyZones(b) {
   ctx.stroke();
   ctx.shadowBlur = 0;
 
-  /* Skim-Bogen in Flugrichtung */
+  /* Heat-Indikator: glühender Bogen */
+  if (heat > 0.1) {
+    const ang = Math.atan2(ship.y - b.y, ship.x - b.x);
+    const span = 0.15 + heat * 0.2;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.roche, ang - span, ang + span);
+    ctx.strokeStyle = `rgba(255,60,60,${heat * 0.7})`;
+    ctx.lineWidth = (3 + heat * 4) / cam.zoom;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.lineCap = 'butt';
+  }
+
   if (glow > 0.05 && G.phase === 'playing') {
     const ang = Math.atan2(ship.y - b.y, ship.x - b.x);
     const span = 0.3 + glow * 0.4;
@@ -3555,48 +3213,243 @@ function drawBodyZones(b) {
   }
 }
 
-function drawRings(b, back) {
-  const rx = b.radius * 2.2;
-  const ry = b.radius * 0.52;
+/* --- Surface-Features --- */
+function drawBands(b) {
+  const rng = mulberry32(b.seed + 100);
+  const bands = 6 + Math.floor(rng() * 4);
   ctx.save();
   ctx.translate(b.x, b.y);
-  ctx.rotate(-0.38);
-
-  if (back) {
-    for (let i = 0; i < 4; i++) {
-      const k = 1 - i * 0.085;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, rx * k, ry * k, 0, 0, TAU);
-      ctx.strokeStyle = `rgba(255,214,160,${0.16 - i * 0.032})`;
-      ctx.lineWidth = 10 - i * 2.2;
-      ctx.stroke();
-    }
-  } else {
-    for (let i = 0; i < 4; i++) {
-      const k = 1 - i * 0.085;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, rx * k, ry * k, 0, 0.02, Math.PI - 0.02);
-      ctx.strokeStyle = `rgba(255,225,180,${0.20 - i * 0.038})`;
-      ctx.lineWidth = 10 - i * 2.2;
-      ctx.stroke();
-    }
+  ctx.rotate(b.rotation * 0.3);
+  ctx.translate(-b.x, -b.y);
+  for (let i = 0; i < bands; i++) {
+    const yy = b.y - b.radius + (i + 0.5) * (b.radius * 2 / bands);
+    const bh = (b.radius * 2 / bands) * 0.55;
+    ctx.beginPath();
+    ctx.ellipse(b.x, yy, b.radius * 1.05, bh, 0, 0, TAU);
+    ctx.fillStyle = i % 2 === 0
+      ? (b.bandCol1 || 'rgba(255,225,170,0.15)')
+      : (b.bandCol2 || 'rgba(110,55,15,0.2)');
+    ctx.fill();
   }
   ctx.restore();
+}
+
+function drawContinents(b) {
+  const rng = mulberry32(b.seed + 200);
+  const count = 3 + Math.floor(rng() * 4);
+  const col = b.landCol || 'rgba(80,160,90,0.55)';
+  ctx.save();
+  ctx.translate(b.x, b.y);
+  ctx.rotate(b.rotation * 0.2);
+  ctx.translate(-b.x, -b.y);
+  for (let i = 0; i < count; i++) {
+    const a = rng() * TAU;
+    const d = rng() * 0.7;
+    const px = b.x + Math.cos(a) * b.radius * d;
+    const py = b.y + Math.sin(a) * b.radius * d;
+    ctx.beginPath();
+    ctx.ellipse(px, py, b.radius * (0.15 + rng() * 0.15),
+      b.radius * (0.10 + rng() * 0.15), rng() * TAU, 0, TAU);
+    ctx.fillStyle = col;
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawDunes(b) {
+  const rng = mulberry32(b.seed + 300);
+  const count = 4 + Math.floor(rng() * 3);
+  ctx.save();
+  ctx.translate(b.x, b.y);
+  ctx.rotate(b.rotation * 0.2);
+  ctx.translate(-b.x, -b.y);
+  for (let i = 0; i < count; i++) {
+    const yy = b.y - b.radius * 0.7 + i * b.radius * 0.3;
+    ctx.beginPath();
+    ctx.ellipse(b.x, yy, b.radius * 1.05, b.radius * 0.08, 0, 0, TAU);
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(200,150,80,0.35)' : 'rgba(140,90,40,0.25)';
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawCracks(b) {
+  const rng = mulberry32(b.seed + 400);
+  const count = 8 + Math.floor(rng() * 6);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < count; i++) {
+    const a = rng() * TAU;
+    const startDist = rng() * 0.3;
+    const sx = b.x + Math.cos(a) * b.radius * startDist;
+    const sy = b.y + Math.sin(a) * b.radius * startDist;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    let cx = sx, cy = sy;
+    let ca = a;
+    for (let j = 0; j < 3; j++) {
+      ca += (rng() - 0.5) * 0.8;
+      const nd = b.radius * (0.15 + rng() * 0.25);
+      cx += Math.cos(ca) * nd;
+      cy += Math.sin(ca) * nd;
+      ctx.lineTo(cx, cy);
+    }
+    ctx.strokeStyle = b.crackCol || 'rgba(255,120,40,0.85)';
+    ctx.lineWidth = 1 + rng() * 2;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawBubbles(b) {
+  const rng = mulberry32(b.seed + 500);
+  const count = 8 + Math.floor(rng() * 6);
+  for (let i = 0; i < count; i++) {
+    const a = rng() * TAU;
+    const d = rng() * 0.8;
+    const px = b.x + Math.cos(a) * b.radius * d;
+    const py = b.y + Math.sin(a) * b.radius * d;
+    const r = b.radius * (0.04 + rng() * 0.07);
+    ctx.beginPath();
+    ctx.arc(px, py, r, 0, TAU);
+    ctx.fillStyle = 'rgba(180,255,140,0.5)';
+    ctx.fill();
+  }
+}
+
+function drawClouds(b) {
+  const rng = mulberry32(b.seed + 600);
+  const count = 3 + Math.floor(rng() * 4);
+  ctx.save();
+  ctx.translate(b.x, b.y);
+  ctx.rotate(b.rotation * 0.7);
+  ctx.translate(-b.x, -b.y);
+  for (let i = 0; i < count; i++) {
+    const a = rng() * TAU;
+    const d = rng() * 0.7;
+    const px = b.x + Math.cos(a) * b.radius * d;
+    const py = b.y + Math.sin(a) * b.radius * d;
+    ctx.beginPath();
+    ctx.ellipse(px, py,
+      b.radius * (0.2 + rng() * 0.15),
+      b.radius * (0.08 + rng() * 0.06),
+      rng() * TAU, 0, TAU);
+    ctx.fillStyle = 'rgba(255,255,255,0.32)';
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawStorms(b) {
+  const rng = mulberry32(b.seed + 700);
+  const count = 1 + Math.floor(rng() * 2);
+  ctx.save();
+  ctx.translate(b.x, b.y);
+  ctx.rotate(b.rotation * 0.5);
+  ctx.translate(-b.x, -b.y);
+  for (let i = 0; i < count; i++) {
+    const a = rng() * TAU;
+    const d = rng() * 0.6;
+    const px = b.x + Math.cos(a) * b.radius * d;
+    const py = b.y + Math.sin(a) * b.radius * d * 0.5;
+    const rx = b.radius * (0.15 + rng() * 0.1);
+    const ry = rx * 0.6;
+    ctx.beginPath();
+    ctx.ellipse(px, py, rx, ry, 0, 0, TAU);
+    ctx.fillStyle = b.stormCol || 'rgba(200,80,40,0.65)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(px, py, rx * 0.6, ry * 0.6, 0, 0, TAU);
+    ctx.fillStyle = b.stormCol2 || 'rgba(240,120,60,0.5)';
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawCraters(b) {
+  const rng = mulberry32(b.seed + 800);
+  const count = 12 + Math.floor(rng() * 8);
+  for (let i = 0; i < count; i++) {
+    const a = rng() * TAU;
+    const d = rng() * 0.85;
+    const px = b.x + Math.cos(a) * b.radius * d;
+    const py = b.y + Math.sin(a) * b.radius * d;
+    const r = b.radius * (0.04 + rng() * 0.1);
+    ctx.beginPath();
+    ctx.arc(px, py, r, 0, TAU);
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(px - r * 0.2, py - r * 0.2, r * 0.7, 0, TAU);
+    ctx.fillStyle = 'rgba(255,255,255,0.1)';
+    ctx.fill();
+  }
+}
+
+function drawPolarCaps(b) {
+  const capH = b.radius * 0.35;
+  const col = b.capCol || 'rgba(230,245,255,0.8)';
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(b.x, b.y - b.radius + capH * 0.3, b.radius * 0.8, capH, 0, 0, TAU);
+  ctx.fillStyle = col;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(b.x, b.y + b.radius - capH * 0.3, b.radius * 0.8, capH, 0, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawSurfaceFeatures(b) {
+  const f = b.features || [];
+  if (f.includes('bands')) drawBands(b);
+  if (f.includes('continents')) drawContinents(b);
+  if (f.includes('dunes')) drawDunes(b);
+  if (f.includes('cracks')) drawCracks(b);
+  if (f.includes('bubbles')) drawBubbles(b);
+  if (f.includes('clouds')) drawClouds(b);
+  if (f.includes('storms')) drawStorms(b);
+  if (f.includes('craters')) drawCraters(b);
+  if (f.includes('polarcaps')) drawPolarCaps(b);
+}
+
+function drawRings(b, back) {
+  const rx = b.radius * (b.ringOuter || 2.2);
+  const ry = rx * (b.ringFlatten || 0.24);
+  const tilt = b.ringTilt || -0.38;
+  const colBase = b.ringCol || 'rgba(255,214,160,';
+  const layers = b.ringLayers || 4;
+
+  for (let i = 0; i < layers; i++) {
+    const k = 1 - i * (0.8 / layers);
+    ctx.beginPath();
+    if (back) {
+      ctx.ellipse(b.x, b.y, rx * k, ry * k, tilt, Math.PI, TAU);
+      ctx.strokeStyle = colBase + (0.14 - i * 0.025) + ')';
+    } else {
+      ctx.ellipse(b.x, b.y, rx * k, ry * k, tilt, 0, Math.PI);
+      ctx.strokeStyle = colBase + (0.20 - i * 0.03) + ')';
+    }
+    ctx.lineWidth = 8 - i * 1.5;
+    ctx.stroke();
+  }
 }
 
 function drawPlanet(b) {
   if (!isVisible(b.x, b.y, b.radius * 2.5)) return;
 
+  const glowCol = b.glow || b.col;
   const glowR = b.radius * 2.4;
   const g = ctx.createRadialGradient(b.x, b.y, b.radius * 0.8, b.x, b.y, glowR);
-  g.addColorStop(0, hexToRgba(b.glow, 0.28));
-  g.addColorStop(1, hexToRgba(b.glow, 0));
+  g.addColorStop(0, hexToRgba(glowCol, 0.28));
+  g.addColorStop(1, hexToRgba(glowCol, 0));
   ctx.fillStyle = g;
   ctx.beginPath();
   ctx.arc(b.x, b.y, glowR, 0, TAU);
   ctx.fill();
 
-  if (b.kind === 'gas') drawRings(b, true);
+  const hasRings = b.features && b.features.includes('rings');
+  if (hasRings) drawRings(b, true);
 
   /* Kugel */
   const lx = b.x - b.radius * 0.4;
@@ -3610,42 +3463,12 @@ function drawPlanet(b) {
   ctx.arc(b.x, b.y, b.radius, 0, TAU);
   ctx.fill();
 
-  /* Oberfläche */
+  /* Oberflächen-Features (geclippt) */
   ctx.save();
   ctx.beginPath();
   ctx.arc(b.x, b.y, b.radius, 0, TAU);
   ctx.clip();
-
-  if (b.detail) {
-    ctx.save();
-    ctx.translate(b.x, b.y);
-    ctx.rotate(b.rotation);
-    ctx.translate(-b.x, -b.y);
-    for (const d of b.detail) {
-      const px = b.x + Math.cos(d.a) * b.radius * d.d;
-      const py = b.y + Math.sin(d.a) * b.radius * d.d;
-      ctx.beginPath();
-      ctx.arc(px, py, b.radius * d.r, 0, TAU);
-      ctx.fillStyle = `rgba(0,0,0,${d.al})`;
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  if (b.kind === 'gas') {
-    ctx.save();
-    ctx.translate(b.x, b.y);
-    ctx.rotate(b.rotation * 0.3);
-    ctx.translate(-b.x, -b.y);
-    for (let i = 0; i < 7; i++) {
-      const yy = b.y - b.radius + (i + 0.5) * (b.radius * 2 / 7);
-      ctx.beginPath();
-      ctx.ellipse(b.x, yy, b.radius * 1.1, b.radius * 0.09, 0, 0, TAU);
-      ctx.fillStyle = i % 2 === 0 ? 'rgba(255,225,170,0.10)' : 'rgba(110,55,15,0.15)';
-      ctx.fill();
-    }
-    ctx.restore();
-  }
+  drawSurfaceFeatures(b);
 
   /* Terminator-Schatten */
   const sh = ctx.createRadialGradient(
@@ -3666,7 +3489,7 @@ function drawPlanet(b) {
   ctx.lineWidth = 2 / cam.zoom;
   ctx.stroke();
 
-  if (b.kind === 'gas') drawRings(b, false);
+  if (hasRings) drawRings(b, false);
 
   if (b.hitFlash > 0) {
     ctx.beginPath();
@@ -3691,7 +3514,6 @@ function drawHole(b, massive) {
   ctx.arc(b.x, b.y, gR, 0, TAU);
   ctx.fill();
 
-  /* Akkretionsscheibe */
   ctx.save();
   ctx.translate(b.x, b.y);
   ctx.rotate(-0.28);
@@ -3724,13 +3546,11 @@ function drawHole(b, massive) {
   }
   ctx.restore();
 
-  /* Ereignishorizont */
   ctx.beginPath();
   ctx.arc(b.x, b.y, b.radius, 0, TAU);
   ctx.fillStyle = '#000';
   ctx.fill();
 
-  /* Photonenring */
   ctx.beginPath();
   ctx.arc(b.x, b.y, b.radius + 2.5, 0, TAU);
   ctx.strokeStyle = massive ? 'rgba(255,220,140,0.95)' : 'rgba(210,170,255,0.95)';
@@ -3740,7 +3560,6 @@ function drawHole(b, massive) {
   ctx.stroke();
   ctx.shadowBlur = 0;
 
-  /* Innerer Lensing-Glow */
   ctx.beginPath();
   ctx.arc(b.x, b.y, b.radius + 9, 0, TAU);
   ctx.strokeStyle = massive ? 'rgba(255,180,80,0.18)' : 'rgba(160,120,255,0.18)';
@@ -3752,8 +3571,6 @@ function drawNeutron(b) {
   if (!isVisible(b.x, b.y, b.roche * 1.3 + 100)) return;
 
   const t = G.time;
-
-  /* Glow */
   const g = ctx.createRadialGradient(b.x, b.y, b.radius * 0.5, b.x, b.y, b.roche * 1.4);
   g.addColorStop(0, 'rgba(230,245,255,0.5)');
   g.addColorStop(0.3, 'rgba(180,220,255,0.22)');
@@ -3763,13 +3580,11 @@ function drawNeutron(b) {
   ctx.arc(b.x, b.y, b.roche * 1.4, 0, TAU);
   ctx.fill();
 
-  /* Pulsar-Beams */
   const beamAngle = t * 3.0;
   ctx.save();
   ctx.translate(b.x, b.y);
   ctx.rotate(beamAngle);
   ctx.globalCompositeOperation = 'lighter';
-
   for (let s = 0; s < 2; s++) {
     const sign = s === 0 ? 1 : -1;
     const beamLen = b.roche * 2.2;
@@ -3790,7 +3605,6 @@ function drawNeutron(b) {
   ctx.restore();
   ctx.globalCompositeOperation = 'source-over';
 
-  /* Kern */
   ctx.beginPath();
   ctx.arc(b.x, b.y, b.radius, 0, TAU);
   ctx.fillStyle = '#ffffff';
@@ -3799,7 +3613,6 @@ function drawNeutron(b) {
   ctx.fill();
   ctx.shadowBlur = 0;
 
-  /* Puls-Ring */
   const pulse = (t * 1.5) % 1;
   const pr = b.radius + pulse * b.roche * 1.2;
   ctx.beginPath();
@@ -3809,10 +3622,55 @@ function drawNeutron(b) {
   ctx.stroke();
 }
 
+function drawStar(b) {
+  if (!isVisible(b.x, b.y, b.roche * 1.5 + 100)) return;
+
+  const t = G.time;
+  const pulse = 0.9 + 0.1 * Math.sin(t * 2 + b.pulsePhase);
+
+  const g = ctx.createRadialGradient(b.x, b.y, b.radius * 0.5, b.x, b.y, b.radius * 3.5);
+  g.addColorStop(0, 'rgba(255,240,180,0.6)');
+  g.addColorStop(0.3, 'rgba(255,200,100,0.3)');
+  g.addColorStop(0.7, 'rgba(255,150,60,0.12)');
+  g.addColorStop(1, 'rgba(255,100,30,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(b.x, b.y, b.radius * 3.5, 0, TAU);
+  ctx.fill();
+
+  ctx.save();
+  ctx.translate(b.x, b.y);
+  ctx.rotate(t * 0.5);
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 12; i++) {
+    const a = i * TAU / 12;
+    const rayLen = b.radius * (1.8 + Math.sin(t * 3 + i) * 0.3);
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * b.radius * 0.9, Math.sin(a) * b.radius * 0.9);
+    ctx.lineTo(Math.cos(a + 0.05) * rayLen, Math.sin(a + 0.05) * rayLen);
+    ctx.lineTo(Math.cos(a - 0.05) * rayLen, Math.sin(a - 0.05) * rayLen);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,220,140,0.32)';
+    ctx.fill();
+  }
+  ctx.restore();
+  ctx.globalCompositeOperation = 'source-over';
+
+  const g2 = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.radius);
+  g2.addColorStop(0, '#ffffff');
+  g2.addColorStop(0.5, '#fffbdc');
+  g2.addColorStop(1, '#ffd166');
+  ctx.fillStyle = g2;
+  ctx.beginPath();
+  ctx.arc(b.x, b.y, b.radius * pulse, 0, TAU);
+  ctx.fill();
+}
+
 function drawBody(b) {
   if (b.kind === 'hole') drawHole(b, false);
   else if (b.kind === 'smbh') drawHole(b, true);
   else if (b.kind === 'neutron') drawNeutron(b);
+  else if (b.kind === 'star') drawStar(b);
   else drawPlanet(b);
 }
 
@@ -3858,7 +3716,6 @@ function drawComets() {
   for (const cm of comets) {
     if (!isVisible(cm.x, cm.y, 100)) continue;
 
-    /* Trail */
     ctx.globalCompositeOperation = 'lighter';
     for (let i = 1; i < cm.trail.length; i++) {
       const a = (i / cm.trail.length) * 0.6;
@@ -3869,8 +3726,6 @@ function drawComets() {
       ctx.lineWidth = (1 + a * 3) / cam.zoom;
       ctx.stroke();
     }
-
-    /* Glow */
     const g = ctx.createRadialGradient(cm.x, cm.y, 0, cm.x, cm.y, 30);
     g.addColorStop(0, 'rgba(255,245,200,0.9)');
     g.addColorStop(0.4, 'rgba(255,200,120,0.4)');
@@ -3879,8 +3734,6 @@ function drawComets() {
     ctx.beginPath();
     ctx.arc(cm.x, cm.y, 30, 0, TAU);
     ctx.fill();
-
-    /* Kern */
     ctx.beginPath();
     ctx.arc(cm.x, cm.y, cm.radius, 0, TAU);
     ctx.fillStyle = '#fffbe8';
@@ -3911,7 +3764,7 @@ function drawParticles() {
   ctx.globalCompositeOperation = 'lighter';
 
   for (const p of particles) {
-    if (p.x !== undefined && !isVisible(p.x, p.y, 100) && p.type !== 'text') continue;
+    if (p.x !== undefined && p.type !== 'text' && p.type !== 'ghost' && !isVisible(p.x, p.y, 100)) continue;
     const a = clamp(p.life / p.maxLife, 0, 1);
 
     if (p.type === 'ring') {
@@ -3926,6 +3779,24 @@ function drawParticles() {
       ctx.font = `bold ${p.size}px ui-monospace, monospace`;
       ctx.textAlign = 'center';
       ctx.fillText(p.text, p.x, p.y);
+      ctx.globalAlpha = 1;
+    } else if (p.type === 'ghost') {
+      const ga = a * 0.45;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.globalAlpha = ga;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.moveTo(16, 0);
+      ctx.quadraticCurveTo(8, -12, -4, -10);
+      ctx.quadraticCurveTo(-10, -8, -12, -3);
+      ctx.quadraticCurveTo(-16, 0, -12, 3);
+      ctx.quadraticCurveTo(-10, 8, -4, 10);
+      ctx.quadraticCurveTo(8, 12, 16, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
       ctx.globalAlpha = 1;
     } else {
       ctx.globalAlpha = a * 0.9;
@@ -3944,19 +3815,229 @@ function drawParticles() {
 function drawTrail() {
   const t = ship.trail;
   if (t.length < 2) return;
+  const skin = getShipSkin();
   ctx.globalCompositeOperation = 'lighter';
-  const col = getShipSkin().color;
+  const col = skin.trailColor || skin.color;
+  const baseW = skin.trailWidth || 4;
+  const baseA = skin.trailAlpha || 0.45;
+
   for (let i = 1; i < t.length; i++) {
-    const a = (i / t.length) * 0.5;
+    const a = (i / t.length);
     ctx.beginPath();
     ctx.moveTo(t[i - 1].x, t[i - 1].y);
     ctx.lineTo(t[i].x, t[i].y);
-    ctx.strokeStyle = hexToRgba(col, a);
-    ctx.lineWidth = (1.5 + a * 4) / cam.zoom;
+    ctx.strokeStyle = hexToRgba(col, a * baseA);
+    ctx.lineWidth = (baseW * (0.4 + a * 1.2)) / cam.zoom;
     ctx.lineCap = 'round';
     ctx.stroke();
   }
   ctx.lineCap = 'butt';
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+/* --- Skin-spezifische Schiffsform --- */
+function drawShipBodyForSkin(skin, col) {
+  ctx.shadowBlur = 16;
+  ctx.shadowColor = col;
+
+  switch (skin.id) {
+    case 'plasma': {
+      ctx.beginPath();
+      ctx.moveTo(20, 0);
+      ctx.lineTo(-8, -14);
+      ctx.lineTo(-14, -6);
+      ctx.lineTo(-11, 0);
+      ctx.lineTo(-14, 6);
+      ctx.lineTo(-8, 14);
+      ctx.closePath();
+      ctx.fillStyle = col;
+      ctx.fill();
+
+      const pulse = 0.6 + 0.4 * Math.sin(G.time * 12);
+      ctx.beginPath();
+      ctx.moveTo(14, 0);
+      ctx.lineTo(-5, -8);
+      ctx.lineTo(-8, 0);
+      ctx.lineTo(-5, 8);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(255,180,120,${0.6 * pulse})`;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(2, 0, 4, 0, TAU);
+      ctx.fillStyle = '#fff4d0';
+      ctx.fill();
+      break;
+    }
+
+    case 'void': {
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, TAU);
+      ctx.fillStyle = col;
+      ctx.fill();
+
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2 + G.time * 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 8, Math.sin(a) * 8);
+        ctx.lineTo(Math.cos(a) * 16, Math.sin(a) * 16);
+        ctx.lineTo(Math.cos(a + 0.3) * 8, Math.sin(a + 0.3) * 8);
+        ctx.closePath();
+        ctx.fillStyle = col;
+        ctx.fill();
+      }
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 4, 0, TAU);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      break;
+    }
+
+    case 'gold': {
+      ctx.beginPath();
+      ctx.moveTo(18, 0);
+      ctx.lineTo(4, -11);
+      ctx.lineTo(-11, -6);
+      ctx.lineTo(-11, 6);
+      ctx.lineTo(4, 11);
+      ctx.closePath();
+      ctx.fillStyle = col;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(18, 0);
+      ctx.lineTo(4, -11);
+      ctx.lineTo(4, 0);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255,255,220,0.7)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(-11, 6);
+      ctx.lineTo(4, 11);
+      ctx.lineTo(4, 0);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(120,60,20,0.5)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(2, 0, 3, 0, TAU);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      break;
+    }
+
+    case 'spectral': {
+      ctx.beginPath();
+      ctx.moveTo(16, 0);
+      ctx.quadraticCurveTo(8, -12, -4, -10);
+      ctx.quadraticCurveTo(-10, -8, -12, -3);
+      ctx.quadraticCurveTo(-16, 0, -12, 3);
+      ctx.quadraticCurveTo(-10, 8, -4, 10);
+      ctx.quadraticCurveTo(8, 12, 16, 0);
+      ctx.closePath();
+      ctx.fillStyle = col;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(-12, -3);
+      ctx.quadraticCurveTo(-22, -6 + Math.sin(G.time * 8) * 2, -26, -2);
+      ctx.quadraticCurveTo(-20, 2, -12, 3);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(127,227,160,0.5)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(4, 0, 3.5, 0, TAU);
+      ctx.fillStyle = '#eaffee';
+      ctx.fill();
+      break;
+    }
+
+    default: {
+      ctx.beginPath();
+      ctx.moveTo(18, 0);
+      ctx.lineTo(-6, -11);
+      ctx.lineTo(-11, -4);
+      ctx.lineTo(-8, 0);
+      ctx.lineTo(-11, 4);
+      ctx.lineTo(-6, 11);
+      ctx.closePath();
+      ctx.fillStyle = col;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(12, 0);
+      ctx.lineTo(-4, -7);
+      ctx.lineTo(-6, 0);
+      ctx.lineTo(-4, 7);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(6,16,28,0.55)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(3, 0, 4, 2.6, 0, 0, TAU);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      break;
+    }
+  }
+
+  ctx.shadowBlur = 0;
+}
+
+function drawFlameForSkin(skin) {
+  if (ship.thrustSmooth <= 0.05) return;
+
+  let fl = (10 + Math.random() * 14) * ship.thrustSmooth;
+  let startCol = 'rgba(160,240,255,0.95)';
+  let endCol = 'rgba(60,120,255,0)';
+  let startX = -8;
+  let height = 5;
+
+  switch (skin.id) {
+    case 'plasma':
+      fl *= 1.6;
+      startCol = 'rgba(255,200,100,0.95)';
+      endCol = 'rgba(255,60,30,0)';
+      startX = -11;
+      height = 8;
+      break;
+    case 'void':
+      fl *= 0.7;
+      startCol = 'rgba(200,150,255,0.95)';
+      endCol = 'rgba(100,50,200,0)';
+      startX = -10;
+      height = 6;
+      break;
+    case 'gold':
+      fl *= 1.1;
+      startCol = 'rgba(255,240,160,0.95)';
+      endCol = 'rgba(255,150,40,0)';
+      startX = -11;
+      height = 6;
+      break;
+    case 'spectral':
+      fl *= 1.3;
+      startCol = 'rgba(160,255,180,0.85)';
+      endCol = 'rgba(60,200,120,0)';
+      startX = -12;
+      height = 7;
+      break;
+  }
+
+  const g = ctx.createLinearGradient(startX, 0, startX - fl, 0);
+  g.addColorStop(0, startCol);
+  g.addColorStop(1, endCol);
+  ctx.beginPath();
+  ctx.moveTo(startX, -height);
+  ctx.lineTo(startX - fl, 0);
+  ctx.lineTo(startX, height);
+  ctx.closePath();
+  ctx.fillStyle = g;
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fill();
   ctx.globalCompositeOperation = 'source-over';
 }
 
@@ -3973,55 +4054,30 @@ function drawShip() {
   ctx.rotate(ship.angle);
   ctx.globalAlpha = flick;
 
-  /* Schubflamme */
-  if (ship.thrustMag > 0.05 && G.phase === 'playing') {
-    const fl = (10 + Math.random() * 14) * ship.thrustMag;
-    const g = ctx.createLinearGradient(-8, 0, -8 - fl, 0);
-    g.addColorStop(0, 'rgba(160,240,255,0.95)');
-    g.addColorStop(1, 'rgba(60,120,255,0)');
-    ctx.beginPath();
-    ctx.moveTo(-8, -5);
-    ctx.lineTo(-8 - fl, 0);
-    ctx.lineTo(-8, 5);
-    ctx.closePath();
-    ctx.fillStyle = g;
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.fill();
-    ctx.globalCompositeOperation = 'source-over';
-  }
+  if (G.phase === 'playing') drawFlameForSkin(skin);
+  drawShipBodyForSkin(skin, col);
 
-  /* Rumpf */
-  ctx.shadowBlur = 16;
-  ctx.shadowColor = col;
-  ctx.beginPath();
-  ctx.moveTo(18, 0);
-  ctx.lineTo(-6, -11);
-  ctx.lineTo(-11, -4);
-  ctx.lineTo(-8, 0);
-  ctx.lineTo(-11, 4);
-  ctx.lineTo(-6, 11);
-  ctx.closePath();
-  ctx.fillStyle = col;
-  ctx.fill();
-
-  /* Dunkles Inneres */
-  ctx.beginPath();
-  ctx.moveTo(12, 0);
-  ctx.lineTo(-4, -7);
-  ctx.lineTo(-6, 0);
-  ctx.lineTo(-4, 7);
-  ctx.closePath();
-  ctx.fillStyle = 'rgba(6,16,28,0.55)';
-  ctx.fill();
-
-  /* Cockpit */
-  ctx.beginPath();
-  ctx.ellipse(3, 0, 4, 2.6, 0, 0, TAU);
-  ctx.fillStyle = '#ffffff';
-  ctx.fill();
-
-  ctx.shadowBlur = 0;
   ctx.restore();
+
+  /* Void: rotierende Orbiter */
+  if (skin.id === 'void') {
+    const baseAngle = G.time * 3;
+    for (let i = 0; i < 3; i++) {
+      const a = baseAngle + i * TAU / 3;
+      const r = 20;
+      const px = ship.x + Math.cos(a) * r;
+      const py = ship.y + Math.sin(a) * r;
+      ctx.beginPath();
+      ctx.arc(px, py, 3, 0, TAU);
+      ctx.fillStyle = '#3a1060';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(px, py, 4.5, 0, TAU);
+      ctx.strokeStyle = 'rgba(200,140,255,0.5)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }
 
   /* Overdrive-Aura */
   if (G.overdriveTimer > 0) {
@@ -4074,7 +4130,6 @@ function drawShip() {
   }
 }
 
-/* --- Screen-Space-Effekte --- */
 function drawSpeedLines() {
   if (G.phase !== 'playing') return;
   const speed = Math.hypot(ship.vx, ship.vy);
@@ -4218,7 +4273,6 @@ function drawMinimap() {
   ctx.arc(cx, cy, r - 2, 0, TAU);
   ctx.clip();
 
-  /* Körper */
   for (const b of currentBodies) {
     const bx = cx + b.x * scale;
     const by = cy + b.y * scale;
@@ -4235,7 +4289,6 @@ function drawMinimap() {
     ctx.stroke();
   }
 
-  /* Kerne */
   for (const c of cores) {
     ctx.beginPath();
     ctx.arc(cx + c.x * scale, cy + c.y * scale, 1.6, 0, TAU);
@@ -4243,7 +4296,6 @@ function drawMinimap() {
     ctx.fill();
   }
 
-  /* Kometen */
   for (const cm of comets) {
     ctx.beginPath();
     ctx.arc(cx + cm.x * scale, cy + cm.y * scale, 1.8, 0, TAU);
@@ -4251,7 +4303,6 @@ function drawMinimap() {
     ctx.fill();
   }
 
-  /* Sonde */
   if (G.phase === 'playing' || G.phase === 'paused') {
     const sx = cx + ship.x * scale;
     const sy = cy + ship.y * scale;
@@ -4284,19 +4335,12 @@ function render() {
 
   if (currentWorld) {
     drawBoundary();
-
-    /* Zonen hinter den Körpern */
     for (const b of currentBodies) drawBodyZones(b);
-
-    /* Körper */
     for (const b of currentBodies) drawBody(b);
-
     drawCores();
     drawComets();
-
     if (G.phase === 'playing') drawPrediction();
     drawParticles();
-
     if (G.phase === 'playing' || G.phase === 'paused' || G.phase === 'gameover') {
       drawTrail();
       drawShip();
@@ -4373,20 +4417,15 @@ function refreshMenuUI() {
   el.menuWorldStars.textContent = '★'.repeat(w.difficulty) + '☆'.repeat(Math.max(0, 4 - w.difficulty));
   el.menuWorldMult.textContent = '×' + w.scoreMult;
 
-  /* Mode-Cards */
   document.querySelectorAll('.mode-card').forEach(c => {
     c.classList.toggle('selected', c.dataset.mode === SAVE.settings.mode);
   });
 
-  /* Play-Button */
   el.startBtn.classList.add('ready');
   el.startBtn.disabled = false;
 
-  /* World-Display-Farbe */
   const wd = document.getElementById('menuWorldDisplay');
-  if (wd) {
-    wd.querySelector('.wd-icon').textContent = w.icon;
-  }
+  if (wd) wd.querySelector('.wd-icon').textContent = w.icon;
 }
 
 function refreshWorldsUI() {
@@ -4409,7 +4448,7 @@ function refreshWorldsUI() {
     card.innerHTML = `
       <div class="wc-selected">✓ AUSGEWÄHLT</div>
       <div class="wc-header">
-        <div class="wc-name">${w.name}</div>
+        <div class="wc-name">${w.icon} ${w.name}</div>
         <div class="wc-lock">${unlocked ? '' : '🔒'}</div>
       </div>
       <div class="wc-desc">${w.desc}</div>
@@ -4460,16 +4499,11 @@ function refreshShopUI() {
 
       const btn = document.createElement('button');
       btn.className = 'shop-buy' + (maxed ? ' owned-btn' : '');
-      if (maxed) {
-        btn.textContent = 'MAX';
-        btn.disabled = true;
-      } else {
+      if (maxed) { btn.textContent = 'MAX'; btn.disabled = true; }
+      else {
         btn.textContent = cost.toLocaleString('de-DE') + ' CR';
-        if (!canAfford) {
-          btn.disabled = true;
-        } else {
-          btn.addEventListener('click', () => buyUpgrade(u));
-        }
+        if (!canAfford) btn.disabled = true;
+        else btn.addEventListener('click', () => buyUpgrade(u));
       }
       item.appendChild(btn);
       el.shopGrid.appendChild(item);
@@ -4507,11 +4541,8 @@ function refreshShopUI() {
       } else {
         btn.className = 'shop-buy';
         btn.textContent = s.cost.toLocaleString('de-DE') + ' CR';
-        if (SAVE.credits < s.cost) {
-          btn.disabled = true;
-        } else {
-          btn.addEventListener('click', () => buySkin(s));
-        }
+        if (SAVE.credits < s.cost) btn.disabled = true;
+        else btn.addEventListener('click', () => buySkin(s));
       }
       item.appendChild(btn);
       el.shopGrid.appendChild(item);
@@ -4539,11 +4570,8 @@ function refreshShopUI() {
       } else {
         btn.className = 'shop-buy';
         btn.textContent = c.cost.toLocaleString('de-DE') + ' CR';
-        if (SAVE.credits < c.cost) {
-          btn.disabled = true;
-        } else {
-          btn.addEventListener('click', () => buyConsumable(c));
-        }
+        if (SAVE.credits < c.cost) btn.disabled = true;
+        else btn.addEventListener('click', () => buyConsumable(c));
       }
       item.appendChild(btn);
       el.shopGrid.appendChild(item);
@@ -4634,9 +4662,7 @@ function refreshStatsUI() {
   }
 }
 
-function refreshSettingsUI() {
-  refreshToggleStates();
-}
+function refreshSettingsUI() { refreshToggleStates(); }
 
 function refreshToggleStates() {
   el.toggleSound.classList.toggle('on', !SAVE.settings.muted);
@@ -4680,7 +4706,6 @@ function showGameOver(score, isNewHigh, newWorlds, newAchievements, creditsEarne
     }
   }
   el.unlockList.innerHTML = html;
-
   el.overScreen.classList.remove('hidden');
 }
 
@@ -4734,15 +4759,10 @@ el.startBtn.addEventListener('click', () => {
   startRun();
 });
 
-el.openWorldsBtn = document.getElementById('openWorldsBtn');
-el.openShopBtn = document.getElementById('openShopBtn');
-el.openStatsBtn = document.getElementById('openStatsBtn');
-el.openSettingsBtn = document.getElementById('openSettingsBtn');
-
-el.openWorldsBtn.addEventListener('click', () => { playClick(); showScreen('worlds'); });
-el.openShopBtn.addEventListener('click', () => { playClick(); showScreen('shop'); });
-el.openStatsBtn.addEventListener('click', () => { playClick(); showScreen('stats'); });
-el.openSettingsBtn.addEventListener('click', () => { playClick(); showScreen('settings'); });
+document.getElementById('openWorldsBtn').addEventListener('click', () => { playClick(); showScreen('worlds'); });
+document.getElementById('openShopBtn').addEventListener('click', () => { playClick(); showScreen('shop'); });
+document.getElementById('openStatsBtn').addEventListener('click', () => { playClick(); showScreen('stats'); });
+document.getElementById('openSettingsBtn').addEventListener('click', () => { playClick(); showScreen('settings'); });
 
 el.worldsBackBtn.addEventListener('click', () => { playClick(); showScreen('menu'); });
 el.shopBackBtn.addEventListener('click', () => { playClick(); showScreen('menu'); });
@@ -4782,7 +4802,6 @@ el.overMenuBtn.addEventListener('click', () => {
   showScreen('menu');
 });
 
-/* Settings toggles */
 el.toggleSound.addEventListener('click', () => {
   setMuted(!SAVE.settings.muted);
   playClick();
@@ -4821,25 +4840,20 @@ el.resetSaveBtn.addEventListener('click', () => {
 function boot() {
   resize();
 
-  /* Audio-Mute aus Save */
   AudioSys.muted = SAVE.settings.muted;
   el.soundBtn.textContent = AudioSys.muted ? '🔇' : '🔊';
 
-  /* Standard-Modus */
   if (!SAVE.settings.mode) {
     const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
     SAVE.settings.mode = isTouch ? 'touch' : 'kbm';
   }
   input.mode = SAVE.settings.mode;
 
-  /* Welt laden */
   loadWorld(SAVE.selectedWorld);
 
-  /* Menu zeigen */
   G.phase = 'menu';
   showScreen('menu');
 
-  /* Audio erst nach Interaktion */
   window.addEventListener('pointerdown', resumeAudio, { once: true });
   window.addEventListener('keydown', resumeAudio, { once: true });
 
